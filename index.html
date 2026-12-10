@@ -2303,7 +2303,7 @@
     DEFAULT_PIG_ROWS.forEach(row => {
       const tr = document.createElement('tr');
       if (row.isSum) {
-        // แถว Sum: กรอก PigPro, Counted และเช็ค Diff ที่แถวนี้ (สำหรับ ลูกสุกรรวม และ แม่พันธุ์รวม)
+        // แถว Sum: มีช่องกรอก PigPro, มีช่อง Counted (ซิงค์อัตโนมัติจากผลรวมคอก แต่ผู้ใช้พิมพ์แก้ทับหรือพิมพ์เองได้), และเช็ค Diff ที่แถวนี้ทันที
         tr.className = 'sum-row';
         const d = state.pigData[row.key] || { pigpro: '', counted: '', cause: '' };
         const displayLabel = row.label;
@@ -2324,42 +2324,25 @@
           <td class="col-cause" data-label="สาเหตุ"><input type="text" class="cell-input doc-input" value="${escapeHtml(d.cause || '')}" onchange="onPigText('${row.key}','cause',this.value)" /></td>
         `;
       } else {
+        // แถวลูกย่อย: ปิดช่อง PigPro ไม่ให้กรอก (ซ่อนหรือเว้นว่างไว้ เพราะให้ไปกรอกที่แถว Sum แทน) แต่ช่องนับได้ (counted) ยังเปิดให้กรอก/ซิงค์จากตารางคอกตามปกติ
         const d = state.pigData[row.key] || { pigpro: '', counted: '', cause: '' };
         const displayLabel = row.label || row.key;
-        const isDirectRow = row.key === 'boar' || row.key === 'boarSum' || row.key === 'sowFarrow'; // พ่อพันธุ์ (และรวมพ่อพันธุ์) กับ แม่ซองคลอด ให้กรอก PigPro และเช็ค Diff ในแถวตัวเองได้ปกติ
-        
-        if (isDirectRow) {
-          tr.innerHTML = `
-            <td class="left col-name">${row.label}</td>
-            <td class="col-num" data-label="รายงาน PigPro">
-              <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" id="pig_in_${row.key}_pigpro" data-prev="${escapeHtml(d.pigpro)}" value="${escapeHtml(d.pigpro)}"
-                oninput="onPigLiveInput('${row.key}','pigpro',this)" onchange="onPigCommit('${row.key}','pigpro',this,'${displayLabel} (PigPro)')" />
-            </td>
-            <td class="col-num" data-label="ตรวจนับได้">
-              <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" id="pig_in_${row.key}_counted" data-prev="${escapeHtml(d.counted)}" value="${escapeHtml(d.counted)}"
-                oninput="onPigLiveInput('${row.key}','counted',this)" onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
-            </td>
-            <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_diff_${row.key}"></td>
-            <td class="col-cause" data-label="สาเหตุ"><input type="text" class="cell-input doc-input" value="${escapeHtml(d.cause || '')}" onchange="onPigText('${row.key}','cause',this.value)" /></td>
-          `;
-        } else {
-          // แถวลูกย่อย (แถว A-D) และ แม่ซองยืน (แถว 1-4): ปิดช่อง PigPro ให้ไปกรอกที่แถว Sum แต่ช่อง Counted เปิดให้กรอก/ซิงค์ปกติ
-          const isSowSub = ['sow1','sow2','sow3','sow4'].includes(row.key);
-          const subSyncClass = isSowSub ? 'synced-sow' : 'synced-piglet';
+        const isPigletSub = ['pigletA','pigletB','pigletC','pigletD'].includes(row.key);
+        const isSowSub = ['sow1','sow2','sow3','sow4','sowFarrow'].includes(row.key);
+        const subSyncClass = isPigletSub ? 'synced-piglet' : (isSowSub ? 'synced-sow' : '');
 
-          tr.innerHTML = `
-            <td class="left col-name">${row.label}</td>
-            <td class="col-num" data-label="รายงาน PigPro">
-              <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" disabled style="background:#e2e8f0; color:#94a3b8; cursor:not-allowed;" value="" title="กรอกรวมที่แถว Sum" />
-            </td>
-            <td class="col-num" data-label="ตรวจนับได้">
-              <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input ${subSyncClass}" id="pig_in_${row.key}_counted" data-prev="${escapeHtml(d.counted)}" value="${escapeHtml(d.counted)}"
-                oninput="onPigLiveInput('${row.key}','counted',this)" onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
-            </td>
-            <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_diff_${row.key}"></td>
-            <td class="col-cause" data-label="สาเหตุ"><input type="text" class="cell-input doc-input" value="${escapeHtml(d.cause || '')}" onchange="onPigText('${row.key}','cause',this.value)" /></td>
-          `;
-        }
+        tr.innerHTML = `
+          <td class="left col-name">${row.label}</td>
+          <td class="col-num" data-label="รายงาน PigPro">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" disabled style="background:#e2e8f0; color:#94a3b8; cursor:not-allowed;" value="" title="กรอกรวมที่แถว Sum" />
+          </td>
+          <td class="col-num" data-label="ตรวจนับได้">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input ${subSyncClass}" id="pig_in_${row.key}_counted" data-prev="${escapeHtml(d.counted)}" value="${escapeHtml(d.counted)}"
+              oninput="onPigLiveInput('${row.key}','counted',this)" onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
+          </td>
+          <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_diff_${row.key}"></td>
+          <td class="col-cause" data-label="สาเหตุ"><input type="text" class="cell-input doc-input" value="${escapeHtml(d.cause || '')}" onchange="onPigText('${row.key}','cause',this.value)" /></td>
+        `;
       }
       tbody.appendChild(tr);
     });
@@ -2368,18 +2351,22 @@
 
   function recalcPigDiffAndSums() {
     DEFAULT_PIG_ROWS.forEach(row => {
-      const d = state.pigData[row.key] || {};
-      const proVal = d.pigpro === '' ? null : Number(d.pigpro);
-      const cntVal = d.counted === '' ? null : Number(d.counted);
-      const diff = (proVal !== null || cntVal !== null) ? ((proVal || 0) - (cntVal || 0)) : '';
-      const diffEl = document.getElementById(`pig_diff_${row.key}`);
-      
-      if (row.isSum || row.key === 'boar' || row.key === 'boarSum' || row.key === 'sowFarrow') {
+      if (row.isSum) {
+        // สำหรับแถว Sum: เช็ค Diff ระหว่าง PigPro กับ Counted ของตัวมันเอง
+        const d = state.pigData[row.key] || {};
+        const proVal = d.pigpro === '' ? null : Number(d.pigpro);
+        const cntVal = d.counted === '' ? null : Number(d.counted);
+        const diff = (proVal !== null || cntVal !== null) ? ((proVal || 0) - (cntVal || 0)) : '';
+        const diffEl = document.getElementById(`pig_diff_${row.key}`);
         if (diffEl) {
           diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
           diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
         }
       } else {
+        // สำหรับแถวลูกย่อยปกติ ปล่อยว่างหรือคำนวณตามต้องการ
+        const d = state.pigData[row.key] || {};
+        const cntVal = d.counted === '' ? null : Number(d.counted);
+        const diffEl = document.getElementById(`pig_diff_${row.key}`);
         if (diffEl) {
           diffEl.textContent = '';
           diffEl.className = 'diff-cell col-diff';
@@ -2550,7 +2537,7 @@
     document.getElementById('totalAllSows').textContent = totalAllSows;
     document.getElementById('totalAllPiglets').textContent = totalAllPiglets;
 
-    // ซิงค์ยอดลูกสุกรทั้งหมดไปที่ช่อง Counted ของ 'รวมลูกสุกร' (pigletSum)
+    // ซิงค์ผลรวมลูกสุกรจากตารางคอก ไปที่ช่องนับได้ของแถว 'รวมลูกสุกร' (pigletSum)
     if (state.pigData['pigletSum']) {
       const pigletSumVal = totalAllPiglets > 0 ? String(totalAllPiglets) : '';
       state.pigData['pigletSum'].counted = pigletSumVal;
@@ -2558,7 +2545,7 @@
       if (pigletSumInp) { pigletSumInp.value = pigletSumVal; pigletSumInp.dataset.prev = pigletSumVal; }
     }
 
-    // ซิงค์ยอดแม่พันธุ์ทั้งหมดไปที่ช่อง Counted ของ 'รวมแม่พันธุ์' (sowSum)
+    // ซิงค์ผลรวมแม่พันธุ์จากตารางคอก ไปที่ช่องนับได้ของแถว 'รวมแม่พันธุ์' (sowSum)
     if (state.pigData['sowSum']) {
       const sowSumVal = totalAllSows > 0 ? String(totalAllSows) : '';
       state.pigData['sowSum'].counted = sowSumVal;
