@@ -657,7 +657,7 @@
       table.fat-single-table input.pen-input { font-size: 1rem; padding: 8px 4px; }
     }
 
-    /* Fattening Docs & Infra Cards (ในรายละเอียดสำหรับพิมพ์ A4) */
+    /* Fattening Docs & Infra Cards */
     details.fat-extra-details {
       background: #fff;
       border: 1px solid #cbd5e1;
@@ -1335,7 +1335,7 @@
     </div>
   </div>
 
-  <!-- หน้าพิมพ์ A4 สำหรับหมูขุน (ตรงตามแบบฟอร์มในภาพ) -->
+  <!-- หน้าพิมพ์ A4 สำหรับหมูขุน -->
   <div id="fatPrintSheet"></div>
 </div>
 
@@ -1426,7 +1426,6 @@
     'สส.สุกรขุนแก้งคร้อ'
   ];
 
-  /* ================= เช็กฟาร์ม ================= */
   function isFarmSelected(pf) {
     return /^(ฟ-|ฟ\.|ฟาร์ม)/i.test(String(pf || '').trim());
   }
@@ -1462,7 +1461,6 @@
     }
   }
 
-  /* ================= MODE NAVIGATION ================= */
   function enterMode(mode) {
     activeMode = mode;
     document.getElementById('homeScreen').style.display = 'none';
@@ -1527,20 +1525,20 @@
      ส่วนที่ 1: ระบบหมูพันธุ์
      ===================================================================== */
   const DEFAULT_PIG_ROWS = [
-    { key: 'pigletA', label: 'ลูกสุกร แถว A', causeFixed: '', docFixed: '', group: 'piglet' },
-    { key: 'pigletB', label: 'ลูกสุกร แถว B', causeFixed: '', docFixed: '', group: 'piglet' },
-    { key: 'pigletC', label: 'ลูกสุกร แถว C', causeFixed: '', docFixed: '', group: 'piglet' },
-    { key: 'pigletD', label: 'ลูกสุกร แถว D', causeFixed: '', docFixed: '', group: 'piglet' },
+    { key: 'pigletA', label: 'ลูกสุกร แถว A', group: 'piglet' },
+    { key: 'pigletB', label: 'ลูกสุกร แถว B', group: 'piglet' },
+    { key: 'pigletC', label: 'ลูกสุกร แถว C', group: 'piglet' },
+    { key: 'pigletD', label: 'ลูกสุกร แถว D', group: 'piglet' },
     { key: 'pigletSum', label: 'รวมลูกสุกร', isSum: 'piglet' },
 
-    { key: 'boar', label: 'พ่อพันธุ์', causeFixed: '', docFixed: '', group: 'boar' },
+    { key: 'boar', label: 'พ่อพันธุ์', group: 'boar' },
     { key: 'boarSum', label: 'รวมพ่อพันธุ์', isSum: 'boar' },
 
-    { key: 'sow1', label: 'แม่ซองยืน แถว 1', causeFixed: '', docFixed: '', group: 'sow' },
-    { key: 'sow2', label: 'แม่ซองยืน แถว 2', causeFixed: '', docFixed: '', group: 'sow' },
-    { key: 'sow3', label: 'แม่ซองยืน แถว 3', causeFixed: '', docFixed: '', group: 'sow' },
-    { key: 'sow4', label: 'แม่ซองยืน แถว 4', causeFixed: '', docFixed: '', group: 'sow' },
-    { key: 'sowFarrow', label: 'แม่ซองคลอด', causeFixed: '', docFixed: '', group: 'sow' },
+    { key: 'sow1', label: 'แม่ซองยืน แถว 1', group: 'sow' },
+    { key: 'sow2', label: 'แม่ซองยืน แถว 2', group: 'sow' },
+    { key: 'sow3', label: 'แม่ซองยืน แถว 3', group: 'sow' },
+    { key: 'sow4', label: 'แม่ซองยืน แถว 4', group: 'sow' },
+    { key: 'sowFarrow', label: 'แม่ซองคลอด', group: 'sow' },
     { key: 'sowSum', label: 'รวมแม่พันธุ์', isSum: 'sow' }
   ];
 
@@ -1585,10 +1583,9 @@
     const pigData = {};
     DEFAULT_PIG_ROWS.forEach(r => {
       if (!r.isSum) {
-        pigData[r.key] = { pigpro: '', counted: '', cause: r.causeFixed || '', docName: '', docNo: '', docDate: '' };
+        pigData[r.key] = { pigpro: '', counted: '', cause: '', docName: '', docNo: '', docDate: '' };
       } else {
-        // สำหรับแถวรวม ให้เก็บค่า pigpro ที่ผู้ใช้พิมพ์กรอกเองได้
-        pigData[r.key] = { pigpro: '' };
+        pigData[r.key] = { pigpro: '', cause: '' };
       }
     });
     const feedData = Array.from({ length: FEED_ROW_COUNT }, () => ({
@@ -1625,11 +1622,11 @@
     if (!base.header.promoteFarm) {
       base.header.promoteFarm = getPromoteFarmDisplay(base.header);
     }
-    // ตรวจสอบให้แน่ใจว่า pigData มีโครงสร้างรองรับกลุ่ม sum ที่ผู้ใช้กรอก pigpro ได้
     DEFAULT_PIG_ROWS.forEach(r => {
       if (r.isSum) {
-        if (!base.pigData[r.key]) base.pigData[r.key] = { pigpro: '' };
+        if (!base.pigData[r.key]) base.pigData[r.key] = { pigpro: '', cause: '' };
         if (base.pigData[r.key].pigpro === undefined) base.pigData[r.key].pigpro = '';
+        if (base.pigData[r.key].cause === undefined) base.pigData[r.key].cause = '';
       }
     });
     if (!base.grid) base.grid = {};
@@ -2160,7 +2157,7 @@
       const tr = document.createElement('tr');
       if (row.isSum) {
         tr.className = 'sum-row';
-        const sumGroupData = state.pigData[row.isSum] || { pigpro: '' };
+        const sumGroupData = state.pigData[row.isSum] || { pigpro: '', cause: '' };
         tr.innerHTML = `
           <td class="left col-name">${row.label}</td>
           <td class="col-num" data-label="รวม PigPro">
@@ -2170,7 +2167,10 @@
           </td>
           <td class="col-num" data-label="รวมนับได้" id="pig_sum_cnt_${row.isSum}"></td>
           <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
-          <td class="col-empty-mobile"></td>
+          <td class="col-cause" data-label="สาเหตุ">
+            <input type="text" class="cell-input doc-input" value="${escapeHtml(sumGroupData.cause || '')}" placeholder="สาเหตุ ${row.label}"
+              onchange="onPigSumText('${row.isSum}','cause',this.value)" />
+          </td>
         `;
       } else {
         const d = state.pigData[row.key] || { pigpro: '', counted: '', cause: '' };
@@ -2179,7 +2179,6 @@
         const isSowSync = row.key === 'sowFarrow';
         const syncClass = isPigletSync ? 'synced-piglet' : (isSowSync ? 'synced-sow' : '');
         
-        // ปิดการกรอกช่องรายงาน PigPro สำหรับแถวลูกสุกรย่อย (piglet...) และแม่พันธุ์ย่อย (sow...)
         const isSubRow = row.group === 'piglet' || row.group === 'sow';
         const pigproInputAttr = isSubRow 
           ? `disabled style="background:#f1f5f9; cursor:not-allowed;" title="ช่องนี้ถูกปิดการกรอก ให้กรอกที่แถวรวมแทน"`
@@ -2196,7 +2195,9 @@
               onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
           </td>
           <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_diff_${row.key}"></td>
-          <td class="col-cause" data-label="สาเหตุ"><input type="text" class="cell-input doc-input" value="${escapeHtml(d.cause || '')}" onchange="onPigText('${row.key}','cause',this.value)" /></td>
+          <td class="col-cause" data-label="สาเหตุ">
+            ${isSubRow ? '' : `<input type="text" class="cell-input doc-input" value="${escapeHtml(d.cause || '')}" onchange="onPigText('${row.key}','cause',this.value)" />`}
+          </td>
         `;
       }
       tbody.appendChild(tr);
@@ -2210,7 +2211,6 @@
         const groupKey = row.isSum;
         const groupRows = DEFAULT_PIG_ROWS.filter(r => r.group === groupKey);
         
-        // คำนวณยอดรวมตรวจนับได้จากแถวลูก (counted)
         let sumCnt = 0, hasCnt = false;
         groupRows.forEach(gr => {
           const d = state.pigData[gr.key] || {};
@@ -2218,7 +2218,6 @@
         });
         document.getElementById(`pig_sum_cnt_${groupKey}`).textContent = hasCnt ? sumCnt : '';
 
-        // ดึงค่า PigPro จากช่องที่ผู้ใช้พิมพ์กรอกตรงแถวรวม (หรือถ้าไม่มี ให้คำนวณซัมจากย่อยถ้ามี)
         const sumGroupObj = state.pigData[groupKey] || {};
         let sumPro = sumGroupObj.pigpro !== '' ? Number(sumGroupObj.pigpro) : '';
         const hasPro = sumPro !== '';
@@ -2228,14 +2227,11 @@
         diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
         diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
       } else {
-        const d = state.pigData[row.key] || {};
-        const proVal = d.pigpro === '' ? null : Number(d.pigpro);
-        const cntVal = d.counted === '' ? null : Number(d.counted);
-        const diff = (proVal !== null || cntVal !== null) ? ((proVal || 0) - (cntVal || 0)) : '';
+        // เอา diff ออกสำหรับแถวปกติย่อยทั้งหมดตามคำขอ
         const diffEl = document.getElementById(`pig_diff_${row.key}`);
         if (diffEl) {
-          diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
-          diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
+          diffEl.textContent = '';
+          diffEl.className = 'diff-cell col-diff';
         }
       }
     });
@@ -2546,6 +2542,12 @@
     saveState();
   }
 
+  function onPigSumText(groupKey, field, val) {
+    if (!state.pigData[groupKey]) state.pigData[groupKey] = {};
+    state.pigData[groupKey][field] = val;
+    saveState();
+  }
+
   function onPigCommit(rowKey, field, el, label) {
     if (el.dataset.prev !== el.value && el.value !== '') addLog(label, el.value);
     el.dataset.prev = el.value;
@@ -2703,12 +2705,13 @@
             });
             cnt = hasCnt ? sumCnt : '';
             diff = (pro !== '' || hasCnt) ? ((Number(pro)||0) - sumCnt) : '';
+            cause = sumObj.cause || '';
           } else {
             const d = rep.pigData[r.key] || {};
             pro = d.pigpro === '' ? '' : Number(d.pigpro);
             cnt = d.counted === '' ? '' : Number(d.counted);
-            diff = (pro !== '' || cnt !== '') ? ((Number(pro)||0) - (Number(cnt)||0)) : '';
-            cause = d.cause || '';
+            diff = '';
+            cause = '';
           }
           rows.push([
             rep.reportId, h.date, farmCol, promoteCol, h.farmerName || '', h.cv || '', h.barnName, bTypes,
@@ -2774,7 +2777,7 @@
   }
 
   /* =====================================================================
-     ส่วนที่ 2: ระบบหมูขุน (คอกแถวเดียว 1-30 + นับอาหารแบบรับเข้า/ใช้ไป)
+     ส่วนที่ 2: ระบบหมูขุน
      ===================================================================== */
   const FAT_DOCS_MADE_DEFAULT = [
     { key: 'catchScale', label: 'บิลจับและใบชั่งฯ', fixed: true },
@@ -2931,7 +2934,6 @@
     renderFatLogs();
   }
 
-  /* Combo Promote/Farm (หมูขุน) */
   function fatRenderPFList(filterText = '') {
     const listEl = document.getElementById('fatPromoteFarmList');
     const q = String(filterText || '').trim().toLowerCase();
@@ -3046,7 +3048,6 @@
     }
   }
 
-  /* Render Fattening Form */
   function renderFatHeader() {
     document.getElementById('fat_hdr_date').value = fatState.header.date || '';
     document.getElementById('fat_hdr_promoteFarm').value = getPromoteFarmDisplay(fatState.header);
@@ -3100,7 +3101,6 @@
     fatSaveState();
   }
 
-  /* ตารางนับอาหารหมูขุน */
   function renderFatFeedTable() {
     const tbody = document.getElementById('fatFeedTbody');
     if (!tbody) return;
@@ -3179,7 +3179,6 @@
     fatSaveState();
   }
 
-  /* คอก 1-30 แถวเดียว */
   function renderFatSinglePenTable() {
     const tbody = document.getElementById('fatSinglePenBody');
     if (!tbody) return;
@@ -3211,12 +3210,8 @@
     }
     const total = sum1 + sum2;
 
-    const el1 = document.getElementById('fatSum1_15_banner');
-    const el2 = document.getElementById('fatSum16_30_banner');
     const elAll = document.getElementById('fatTotalAll_banner');
     const elFoot = document.getElementById('fatSingleSumAll');
-    if (el1) el1.textContent = sum1;
-    if (el2) el2.textContent = sum2;
     if (elAll) elAll.textContent = total;
     if (elFoot) elFoot.textContent = total;
 
@@ -3249,80 +3244,6 @@
       e.preventDefault();
       if (idx < FAT_PEN_COUNT - 1) document.getElementById(`fat_spen_${idx + 1}`)?.focus();
     }
-  }
-
-  function renderFatDocsAndInfra() {
-    const madeWrap = document.getElementById('fatDocsMadeContainer');
-    if (!madeWrap) return;
-    madeWrap.innerHTML = '';
-    fatState.docsMade.forEach((d, idx) => {
-      const row = document.createElement('div');
-      row.className = 'fat-doc-row';
-      if (d.fixed) {
-        row.innerHTML = `
-          <div class="fat-doc-label">${escapeHtml(d.label)}</div>
-          <input type="text" class="cell-input text-left" value="${escapeHtml(d.docNo || '')}" placeholder="เลขที่เอกสาร"
-            onchange="fatUpdateDocMade(${idx}, 'docNo', this.value)" />
-        `;
-      } else {
-        row.innerHTML = `
-          <input type="text" class="cell-input text-left" value="${escapeHtml(d.label || '')}" placeholder="ชื่อเอกสารเพิ่มเติม"
-            onchange="fatUpdateDocMade(${idx}, 'label', this.value)" />
-          <input type="text" class="cell-input text-left" value="${escapeHtml(d.docNo || '')}" placeholder="เลขที่เอกสาร"
-            onchange="fatUpdateDocMade(${idx}, 'docNo', this.value)" />
-        `;
-      }
-      madeWrap.appendChild(row);
-    });
-
-    const cutWrap = document.getElementById('fatDocsCutoffContainer');
-    if (cutWrap) {
-      cutWrap.innerHTML = '';
-      fatState.docsCutoff.forEach((d, idx) => {
-        const row = document.createElement('div');
-        row.className = 'fat-doc-row';
-        row.innerHTML = `
-          <div class="fat-doc-label">${escapeHtml(d.label)}</div>
-          <input type="text" class="cell-input text-left" value="${escapeHtml(d.docInfo || '')}" placeholder="เลขที่ / วัน เดือน ปี"
-            onchange="fatUpdateDocCutoff(${idx}, this.value)" />
-        `;
-        cutWrap.appendChild(row);
-      });
-    }
-
-    const infraGrid = document.getElementById('fatInfraGrid');
-    if (infraGrid) {
-      infraGrid.innerHTML = '';
-      FAT_INFRA_ITEMS.forEach(item => {
-        const val = fatState.infra[item.key] || '';
-        const card = document.createElement('div');
-        card.className = 'infra-card';
-        card.innerHTML = `
-          <div class="infra-title">${escapeHtml(item.label)}</div>
-          <div class="infra-btns">
-            <button type="button" class="infra-btn ${val === 'มี' ? 'active-yes' : ''}" onclick="fatSetInfra('${item.key}', 'มี')">✓ มี</button>
-            <button type="button" class="infra-btn ${val === 'ไม่มี' ? 'active-no' : ''}" onclick="fatSetInfra('${item.key}', 'ไม่มี')">✕ ไม่มี</button>
-          </div>
-        `;
-        infraGrid.appendChild(card);
-      });
-    }
-  }
-
-  function fatUpdateDocMade(idx, field, val) {
-    fatState.docsMade[idx][field] = val;
-    fatSaveState();
-  }
-
-  function fatUpdateDocCutoff(idx, val) {
-    fatState.docsCutoff[idx].docInfo = val;
-    fatSaveState();
-  }
-
-  function fatSetInfra(key, choice) {
-    fatState.infra[key] = fatState.infra[key] === choice ? '' : choice;
-    renderFatDocsAndInfra();
-    fatSaveState();
   }
 
   function fatUpdateHeader(field, val) {
@@ -3890,9 +3811,6 @@
     updateNetworkUI();
   }
 
-  /* =====================================================================
-     INIT & SERVICE WORKER
-     ===================================================================== */
   window.addEventListener('online', updateNetworkUI);
   window.addEventListener('offline', updateNetworkUI);
 
