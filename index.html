@@ -2303,7 +2303,7 @@
     DEFAULT_PIG_ROWS.forEach(row => {
       const tr = document.createElement('tr');
       if (row.isSum) {
-        // แถว Sum: มีช่องกรอก PigPro, Counted และคำนวณ Diff ที่นี่ (สำหรับกลุ่มลูกสุกร และ แม่พันธุ์)
+        // แถว Sum: กรอก PigPro, Counted และเช็ค Diff ที่แถวนี้ (สำหรับ ลูกสุกรรวม และ แม่พันธุ์รวม)
         tr.className = 'sum-row';
         const d = state.pigData[row.key] || { pigpro: '', counted: '', cause: '' };
         const displayLabel = row.label;
@@ -2326,7 +2326,7 @@
       } else {
         const d = state.pigData[row.key] || { pigpro: '', counted: '', cause: '' };
         const displayLabel = row.label || row.key;
-        const isDirectRow = row.key === 'boar' || row.key === 'sowFarrow'; // พ่อพันธุ์ และ แม่ซองคลอด ให้กรอก PigPro และเช็ค Diff ที่แถวตัวเองได้
+        const isDirectRow = row.key === 'boar' || row.key === 'boarSum' || row.key === 'sowFarrow'; // พ่อพันธุ์ (และรวมพ่อพันธุ์) กับ แม่ซองคลอด ให้กรอก PigPro และเช็ค Diff ในแถวตัวเองได้ปกติ
         
         if (isDirectRow) {
           tr.innerHTML = `
@@ -2374,7 +2374,7 @@
       const diff = (proVal !== null || cntVal !== null) ? ((proVal || 0) - (cntVal || 0)) : '';
       const diffEl = document.getElementById(`pig_diff_${row.key}`);
       
-      if (row.isSum || row.key === 'boar' || row.key === 'sowFarrow') {
+      if (row.isSum || row.key === 'boar' || row.key === 'boarSum' || row.key === 'sowFarrow') {
         if (diffEl) {
           diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
           diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
