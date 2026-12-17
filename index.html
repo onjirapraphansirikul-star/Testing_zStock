@@ -390,6 +390,7 @@
       table.mobile-cards tr.sub-row-mobile {
         grid-template-columns: 1fr;
       }
+      /* สำหรับแถวรวม ให้ช่อง PigPro อยู่ซ้าย และช่องนับได้อยู่ขวา เลย์เอาต์สมดุล */
       table.mobile-cards tr.sum-row { background: #eff6ff; border-color: #93c5fd; grid-template-columns: 1fr 1fr; }
       table.mobile-cards td { border: none !important; padding: 2px !important; text-align: left; background: transparent !important; }
       table.mobile-cards td.col-name {
@@ -404,7 +405,7 @@
       }
       table.mobile-cards td.col-diff {
         display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 8px; padding: 4px !important;
-        grid-column: 1 / -1; /* ให้ผลต่างอยู่ตรงกลางเต็มบรรทัดในมือถือ */
+        grid-column: 1 / -1; /* ผลต่างอยู่ตรงกลางเต็มความกว้างด้านล่าง */
       }
       table.mobile-cards td.col-diff.diff-nonzero { background: #fef2f2 !important; }
       table.mobile-cards td.col-diff.diff-zero { background: #f0fdf4 !important; }
@@ -966,8 +967,8 @@
             <tr>
               <th style="width:28%;">ชนิด</th>
               <th style="width:16%;">รายงาน<br>PigPro</th>
-              <th style="width:14%;">ผลต่าง</th>
               <th style="width:16%;">ตรวจ<br>นับได้</th>
+              <th style="width:14%;">ผลต่าง</th>
               <th style="width:26%;">สาเหตุ</th>
             </tr>
           </thead>
@@ -985,8 +986,8 @@
             <tr>
               <th rowspan="2" style="width:18%;">เบอร์</th>
               <th rowspan="2" style="width:16%;">รายงาน</th>
-              <th rowspan="2" style="width:14%;">ผลต่าง</th>
               <th rowspan="2" style="width:16%;">นับได้</th>
+              <th rowspan="2" style="width:14%;">ผลต่าง</th>
               <th colspan="2" style="width:36%;">สาเหตุผลต่าง</th>
             </tr>
             <tr>
@@ -1213,8 +1214,8 @@
             <tr>
               <th style="width:28%;">รายการ</th>
               <th style="width:24%;">รายงาน PigPro</th>
-              <th style="width:24%;">ผลต่าง</th>
               <th style="width:24%;">ตรวจนับได้</th>
+              <th style="width:24%;">ผลต่าง</th>
             </tr>
           </thead>
           <tbody>
@@ -1224,11 +1225,11 @@
                 <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" id="fat_pig_book"
                   oninput="fatOnPigSummaryInput('book', this)" onchange="fatOnPigSummaryCommit('book', this)" />
               </td>
-              <td class="diff-cell col-diff" data-label="ผลต่าง" id="fat_pig_diff"></td>
               <td class="col-num" data-label="ตรวจนับได้">
                 <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input synced-fat" id="fat_pig_counted"
                   oninput="fatOnPigSummaryInput('counted', this)" onchange="fatOnPigSummaryCommit('counted', this)" />
               </td>
+              <td class="diff-cell col-diff" data-label="ผลต่าง" id="fat_pig_diff"></td>
             </tr>
           </tbody>
         </table>
@@ -1278,8 +1279,8 @@
             <tr>
               <th rowspan="2" style="width:18%;">เบอร์</th>
               <th rowspan="2" style="width:16%;">รายงาน</th>
-              <th rowspan="2" style="width:14%;">ผลต่าง</th>
               <th rowspan="2" style="width:16%;">นับได้</th>
+              <th rowspan="2" style="width:14%;">ผลต่าง</th>
               <th colspan="2" style="width:36%;">สาเหตุผลต่าง</th>
             </tr>
             <tr>
@@ -2169,8 +2170,8 @@
               oninput="onPigSumLiveInput('${row.isSum}','pigpro',this)"
               onchange="onPigSumCommit('${row.isSum}','pigpro',this,'${row.label} (PigPro)')" />
           </td>
-          <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
           <td class="col-num" data-label="รวมนับได้" id="pig_sum_cnt_${row.isSum}"></td>
+          <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
           <td class="col-cause" data-label="สาเหตุ">
             <input type="text" class="cell-input doc-input" value="${escapeHtml(sumGroupData.cause || '')}" placeholder="สาเหตุ ${row.label}"
               onchange="onPigSumText('${row.isSum}','cause',this.value)" />
@@ -2187,12 +2188,12 @@
         tr.innerHTML = `
           <td class="left col-name">${row.label}</td>
           <td class="col-empty-mobile" style="display:none;"></td>
-          <td class="col-empty-mobile" style="display:none;"></td>
           <td class="col-num" data-label="ตรวจนับได้" style="grid-column: 1 / -1;">
             <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input ${syncClass}" id="pig_in_${row.key}_counted" data-prev="${escapeHtml(d.counted)}" value="${escapeHtml(d.counted)}"
               oninput="onPigLiveInput('${row.key}','counted',this)"
               onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
           </td>
+          <td class="col-empty-mobile" style="display:none;"></td>
           <td class="col-empty-mobile" style="display:none;"></td>
         `;
       }
@@ -2241,12 +2242,12 @@
             oninput="onFeedLiveInput(${idx},'report',this)"
             onchange="onFeedCommit(${idx},'report',this)" />
         </td>
-        <td class="diff-cell col-diff" data-label="ผลต่าง" id="feed_diff_${idx}"></td>
         <td class="col-num" data-label="นับได้">
           <input type="text" inputmode="decimal" class="cell-input" id="feed_in_${idx}_counted" data-prev="${escapeHtml(f.counted || '')}" value="${escapeHtml(f.counted || '')}"
             oninput="onFeedLiveInput(${idx},'counted',this)"
             onchange="onFeedCommit(${idx},'counted',this)" />
         </td>
+        <td class="diff-cell col-diff" data-label="ผลต่าง" id="feed_diff_${idx}"></td>
         <td class="col-num" data-label="รับเข้า">
           <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeIn || '')}" placeholder="รับเข้า"
             onchange="onFeedCauseCommit(${idx},'causeIn',this.value)" />
@@ -3105,11 +3106,11 @@
           <input type="text" inputmode="decimal" class="cell-input" id="fat_feed_${idx}_book" data-prev="${escapeHtml(f.book || '')}" value="${escapeHtml(f.book || '')}"
             oninput="fatOnFeedInput(${idx},'book',this)" onchange="fatOnFeedCommit(${idx},'book',this)" />
         </td>
-        <td class="diff-cell col-diff" data-label="ผลต่าง" id="fat_feed_diff_${idx}"></td>
         <td class="col-num" data-label="นับได้">
           <input type="text" inputmode="decimal" class="cell-input" id="fat_feed_${idx}_counted" data-prev="${escapeHtml(f.counted || '')}" value="${escapeHtml(f.counted || '')}"
             oninput="fatOnFeedInput(${idx},'counted',this)" onchange="fatOnFeedCommit(${idx},'counted',this)" />
         </td>
+        <td class="diff-cell col-diff" data-label="ผลต่าง" id="fat_feed_diff_${idx}"></td>
         <td class="col-num" data-label="รับเข้า">
           <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeIn || '')}" placeholder="รับเข้า"
             onchange="fatOnFeedCauseCommit(${idx},'causeIn',this.value)" />
