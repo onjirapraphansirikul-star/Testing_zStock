@@ -1807,7 +1807,7 @@
     const btn = document.getElementById('btnSaveNew');
     const origText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = '⏳ กำลังบันทึก...';
+    btn.textContent = '⏳ กำลังบันทึก & สร้างชีตรายเล้า...';
 
     const snapshot = JSON.parse(JSON.stringify(state));
     if (!snapshot.reportId) snapshot.reportId = makeReportId(snapshot.header);
@@ -1816,27 +1816,18 @@
     let sheetMsg = '';
     const gUrl = getGSheetUrl();
     if (gUrl && navigator.onLine) {
-      btn.textContent = '☁️ กำลังส่งเข้า Sheet...';
       const result = await postReportToGoogleSheet(snapshot);
       if (result.ok) {
         snapshot.syncedToSheet = true;
         snapshot.sheetName = result.sheetName;
-        sheetMsg = `\n☁️ บันทึกลง Google Sheet (${result.sheetName}) เรียบร้อย!`;
+        sheetMsg = `\n☁️ สร้าง Google Sheet รายเล้าและบันทึกสำเร็จ (${result.sheetName})!`;
       } else {
         snapshot.syncedToSheet = false;
-        sheetMsg = `\n⚠️ ยังส่งเข้า Google Sheet ไม่สำเร็จ (${result.error})\nแต่บันทึกเก็บไว้ในเครื่องแล้ว สามารถกดส่งซ้ำในแท็บ 4 ได้ครับ`;
+        sheetMsg = `\n⚠️ ส่งเข้า Google Sheet ไม่สำเร็จ (${result.error})`;
       }
-    } else if (gUrl && !navigator.onLine) {
-      snapshot.syncedToSheet = false;
-      sheetMsg = '\n📴 ตอนนี้ไม่มีอินเทอร์เน็ต — บันทึกเก็บไว้ในเครื่องแบบ Offline แล้ว!\n(เมื่อมีเน็ต ให้เข้าไปกดปุ่ม "ส่งที่รอทั้งหมดเข้า Sheet" ในแท็บ 4 ครับ)';
-    } else {
-      snapshot.syncedToSheet = false;
-      sheetMsg = '\n(บันทึกเก็บในเครื่องเรียบร้อย - หากต้องการส่งเข้า Google Sheet ให้ใส่ลิงก์ในแท็บ 4)';
     }
 
-    const existingIdx = savedReports.findIndex(r => r.reportId === snapshot.reportId);
-    if (existingIdx >= 0) savedReports[existingIdx] = snapshot;
-    else savedReports.unshift(snapshot);
+    savedReports.unshift(snapshot);
     persistSavedReports();
 
     const keep = {
@@ -1854,7 +1845,7 @@
     btn.disabled = false;
     btn.textContent = origText;
     switchTab('pigs', document.getElementById('navBtn_pigs'));
-    alert(`✅ บันทึก "${snapshot.header.barnName}" แล้ว!${sheetMsg}`);
+    alert(`✅ บันทึก "${snapshot.header.barnName}" เรียบร้อย!${sheetMsg}`);
   }
 
   async function syncAllPendingReports() {
