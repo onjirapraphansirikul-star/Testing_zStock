@@ -1312,7 +1312,7 @@
         </div>
 
         <div class="section-title fat-section-title" style="margin-top:8px;">
-          <span>📁 คลังใบรายงานหมูขุน (<span id="fatSavedListCount">0</span> ใบ)</span>
+          <span>📁 คลังใบรายงานหมูขุน (<span id="fatSavedCountBadge">0</span> ใบ)</span>
           <button class="btn btn-clear" style="font-size:0.75rem; padding:5px 9px;" onclick="fatClearAllSavedReports()">ล้างคลังทั้งหมด</button>
         </div>
         <div id="fatSavedReportsList"></div>
@@ -2179,8 +2179,7 @@
         const isSowSync = row.key === 'sowFarrow';
         const syncClass = isPigletSync ? 'synced-piglet' : (isSowSync ? 'synced-sow' : '');
         
-        const isSubRow = (row.group === 'piglet' && row.key !== 'pigletSum') || 
-                         (row.group === 'sow' && row.key !== 'sowSum');
+        const isSubRow = row.group === 'piglet' || row.group === 'sow';
         const pigproInputAttr = isSubRow 
           ? `disabled style="background:#f1f5f9; cursor:not-allowed;" title="ช่องนี้ถูกปิดการกรอก ให้กรอกที่แถวรวมแทน"`
           : `oninput="onPigLiveInput('${row.key}','pigpro',this)" onchange="onPigCommit('${row.key}','pigpro',this,'${displayLabel} (PigPro)')"`;
@@ -2217,16 +2216,6 @@
           const d = state.pigData[gr.key] || {};
           if (d.counted !== '') { sumCnt += Number(d.counted) || 0; hasCnt = true; }
         });
-        
-        // [เพิ่มส่วนนี้] ถ้าเป็นกลุ่ม boar ให้ดึงค่า counted ของ boar มาใส่รวมนับได้ด้วย
-        if (groupKey === 'boar') {
-          const boarData = state.pigData['boar'] || {};
-          if (boarData.counted !== '') {
-            sumCnt = Number(boarData.counted) || 0;
-            hasCnt = true;
-          }
-        }
-
         document.getElementById(`pig_sum_cnt_${groupKey}`).textContent = hasCnt ? sumCnt : '';
 
         const sumGroupObj = state.pigData[groupKey] || {};
@@ -2707,24 +2696,12 @@
           if (r.isSum) {
             const sumObj = rep.pigData[r.isSum] || {};
             pro = sumObj.pigpro === '' ? '' : Number(sumObj.pigpro);
-            
             const groupRows = DEFAULT_PIG_ROWS.filter(gr => gr.group === r.isSum);
             let sumCnt = 0, hasCnt = false;
-            
             groupRows.forEach(gr => {
               const d = rep.pigData[gr.key] || {};
               if (d.counted !== '') { sumCnt += Number(d.counted) || 0; hasCnt = true; }
             });
-
-            // [เพิ่มตรงนี้] รองรับกรณีกลุ่ม boar ที่ไม่มีแถวลูก แต่มีค่าในตัวมันเอง
-            if (r.isSum === 'boar') {
-              const boarD = rep.pigData['boar'] || {};
-              if (boarD.counted !== '') {
-                sumCnt = Number(boarD.counted) || 0;
-                hasCnt = true;
-              }
-            }
-
             cnt = hasCnt ? sumCnt : '';
             diff = (pro !== '' || hasCnt) ? ((Number(pro)||0) - sumCnt) : '';
             cause = sumObj.cause || '';
