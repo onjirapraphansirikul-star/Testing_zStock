@@ -2179,10 +2179,8 @@
         const isSowSync = row.key === 'sowFarrow';
         const syncClass = isPigletSync ? 'synced-piglet' : (isSowSync ? 'synced-sow' : '');
         
-        const isSubRow = row.group === 'piglet' || row.group === 'sow';
-        const pigproInputAttr = isSubRow 
-          ? `disabled style="background:#f1f5f9; cursor:not-allowed;" title="ช่องนี้ถูกปิดการกรอก ให้กรอกที่แถวรวมแทน"`
-          : `oninput="onPigLiveInput('${row.key}','pigpro',this)" onchange="onPigCommit('${row.key}','pigpro',this,'${displayLabel} (PigPro)')"`;
+        // ล็อกช่อง PigPro แถวปกติย่อยทั้งหมด (หมวดลูกสุกร, พ่อพันธุ์, แม่พันธุ์)
+        const pigproInputAttr = `disabled style="background:#f1f5f9; cursor:not-allowed;" title="ช่องนี้ถูกปิดการกรอก ให้กรอกที่แถวรวมแทน"`;
 
         tr.innerHTML = `
           <td class="left col-name">${row.label}</td>
@@ -2195,9 +2193,7 @@
               onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
           </td>
           <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_diff_${row.key}"></td>
-          <td class="col-cause" data-label="สาเหตุ">
-            ${isSubRow ? '' : `<input type="text" class="cell-input doc-input" value="${escapeHtml(d.cause || '')}" onchange="onPigText('${row.key}','cause',this.value)" />`}
-          </td>
+          <td class="col-cause" data-label="สาเหตุ"></td>
         `;
       }
       tbody.appendChild(tr);
@@ -2552,7 +2548,6 @@
     el.dataset.prev = el.value;
     saveState();
   }
-  function onPigText(rowKey, field, val) { state.pigData[rowKey][field] = val; saveState(); }
 
   function onFeedLiveInput(idx, field, el) {
     const clean = sanitizeDecimal(el.value);
