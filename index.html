@@ -384,10 +384,13 @@
       table.mobile-cards thead { display: none; }
       table.mobile-cards, table.mobile-cards tbody { display: block; width: 100%; }
       table.mobile-cards tr {
-        display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 6px; background: #f8fafc;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f8fafc;
         border: 1px solid var(--border); border-radius: 11px; padding: 9px; margin-bottom: 8px;
       }
-      table.mobile-cards tr.sum-row { background: #eff6ff; border-color: #93c5fd; }
+      table.mobile-cards tr.sub-row-mobile {
+        grid-template-columns: 1fr;
+      }
+      table.mobile-cards tr.sum-row { background: #eff6ff; border-color: #93c5fd; grid-template-columns: 1fr 1fr; }
       table.mobile-cards td { border: none !important; padding: 2px !important; text-align: left; background: transparent !important; }
       table.mobile-cards td.col-name {
         grid-column: 1 / -1; font-size: 0.95rem; color: #0f172a;
@@ -2173,27 +2176,23 @@
           </td>
         `;
       } else {
-        const d = state.pigData[row.key] || { pigpro: '', counted: '', cause: '' };
+        const d = state.pigData[row.key] || { counted: '' };
         const displayLabel = row.logLabel || row.label || row.key;
         const isPigletSync = ['pigletA','pigletB','pigletC','pigletD'].includes(row.key);
         const isSowSync = row.key === 'sowFarrow';
         const syncClass = isPigletSync ? 'synced-piglet' : (isSowSync ? 'synced-sow' : '');
         
-        // ล็อกช่อง PigPro แถวปกติย่อยทั้งหมด (หมวดลูกสุกร, พ่อพันธุ์, แม่พันธุ์)
-        const pigproInputAttr = `disabled style="background:#f1f5f9; cursor:not-allowed;" title="ช่องนี้ถูกปิดการกรอก ให้กรอกที่แถวรวมแทน"`;
-
+        tr.className = 'sub-row-mobile';
         tr.innerHTML = `
           <td class="left col-name">${row.label}</td>
-          <td class="col-num" data-label="รายงาน PigPro">
-            <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" id="pig_in_${row.key}_pigpro" data-prev="${escapeHtml(d.pigpro)}" value="${escapeHtml(d.pigpro)}" ${pigproInputAttr} />
-          </td>
-          <td class="col-num" data-label="ตรวจนับได้">
+          <td class="col-empty-mobile" style="display:none;"></td>
+          <td class="col-num" data-label="ตรวจนับได้" style="grid-column: 1 / -1;">
             <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input ${syncClass}" id="pig_in_${row.key}_counted" data-prev="${escapeHtml(d.counted)}" value="${escapeHtml(d.counted)}"
               oninput="onPigLiveInput('${row.key}','counted',this)"
               onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
           </td>
-          <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_diff_${row.key}"></td>
-          <td class="col-cause" data-label="สาเหตุ"></td>
+          <td class="col-empty-mobile" style="display:none;"></td>
+          <td class="col-empty-mobile" style="display:none;"></td>
         `;
       }
       tbody.appendChild(tr);
@@ -2222,12 +2221,6 @@
         const diffEl = document.getElementById(`pig_sum_diff_${groupKey}`);
         diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
         diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
-      } else {
-        const diffEl = document.getElementById(`pig_diff_${row.key}`);
-        if (diffEl) {
-          diffEl.textContent = '';
-          diffEl.className = 'diff-cell col-diff';
-        }
       }
     });
   }
