@@ -328,7 +328,7 @@
       margin: 0;
       font-size: 0.9rem;
     }
-    .checkbox-group input[type="checkbox"] {
+    .checkbox-group input[type="radio"] {
       width: 18px;
       height: 18px;
       accent-color: var(--primary);
@@ -390,7 +390,6 @@
       table.mobile-cards tr.sub-row-mobile {
         grid-template-columns: 1fr;
       }
-      /* สำหรับแถวรวม ให้ช่อง PigPro อยู่ซ้าย และช่องนับได้อยู่ขวา เลย์เอาต์สมดุล */
       table.mobile-cards tr.sum-row { background: #eff6ff; border-color: #93c5fd; grid-template-columns: 1fr 1fr; }
       table.mobile-cards td { border: none !important; padding: 2px !important; text-align: left; background: transparent !important; }
       table.mobile-cards td.col-name {
@@ -405,7 +404,7 @@
       }
       table.mobile-cards td.col-diff {
         display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 8px; padding: 4px !important;
-        grid-column: 1 / -1; /* ผลต่างอยู่ตรงกลางเต็มความกว้างด้านล่าง */
+        grid-column: 1 / -1;
       }
       table.mobile-cards td.col-diff.diff-nonzero { background: #fef2f2 !important; }
       table.mobile-cards td.col-diff.diff-zero { background: #f0fdf4 !important; }
@@ -948,9 +947,9 @@
       <div class="field" style="grid-column: 1 / -1;">
         <label>ประเภทเล้า:</label>
         <div class="checkbox-group">
-          <label><input type="checkbox" id="hdr_typeF" onchange="updateBarnType('typeF', this.checked)" /> เล้าคลอด (F)</label>
-          <label><input type="checkbox" id="hdr_typeM" onchange="updateBarnType('typeM', this.checked)" /> เล้าพักผสม (M)</label>
-          <label><input type="checkbox" id="hdr_typeRI" onchange="updateBarnType('typeRI', this.checked)" /> เล้าเตรียมทดแทน (R/I)</label>
+          <label><input type="radio" name="barnTypeGroup" id="hdr_typeF" onchange="updateBarnType('typeF', this.checked)" /> เล้าคลอด (F)</label>
+          <label><input type="radio" name="barnTypeGroup" id="hdr_typeM" onchange="updateBarnType('typeM', this.checked)" /> เล้าพักผสม (M)</label>
+          <label><input type="radio" name="barnTypeGroup" id="hdr_typeRI" onchange="updateBarnType('typeRI', this.checked)" /> เล้าเตรียมทดแทน (R/I)</label>
         </div>
       </div>
     </div>
@@ -2613,7 +2612,13 @@
   }
 
   function updateHeader(field, val) { state.header[field] = val; saveState(); }
-  function updateBarnType(field, checked) { state.header[field] = checked; saveState(); }
+  function updateBarnType(field, checked) { 
+    state.header.typeF = false;
+    state.header.typeM = false;
+    state.header.typeRI = false;
+    state.header[field] = checked; 
+    saveState(); 
+  }
   function updateNote(key, val) { state[key] = val; saveState(); }
 
   function switchTab(tab, btn) {
