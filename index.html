@@ -2163,13 +2163,13 @@
         const sumGroupData = state.pigData[row.isSum] || { pigpro: '', cause: '' };
         tr.innerHTML = `
           <td class="left col-name">${row.label}</td>
-          <td class="col-num" data-label="รวม PigPro">
+          <td class="col-num" data-label="รายงาน Pigpro">
             <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" id="pig_sum_in_${row.isSum}_pigpro" data-prev="${escapeHtml(sumGroupData.pigpro)}" value="${escapeHtml(sumGroupData.pigpro)}"
               oninput="onPigSumLiveInput('${row.isSum}','pigpro',this)"
               onchange="onPigSumCommit('${row.isSum}','pigpro',this,'${row.label} (PigPro)')" />
           </td>
           <td class="col-num" data-label="รวมนับได้" id="pig_sum_cnt_${row.isSum}"></td>
-          <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
+          <td class="diff-cell col-diff" data-label="diff." id="pig_sum_diff_${row.isSum}"></td>
           <td class="col-cause" data-label="สาเหตุ">
             <input type="text" class="cell-input doc-input" value="${escapeHtml(sumGroupData.cause || '')}" placeholder="สาเหตุ ${row.label}"
               onchange="onPigSumText('${row.isSum}','cause',this.value)" />
