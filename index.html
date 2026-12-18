@@ -1009,7 +1009,7 @@
       .bp-fill.g3, .bp-fill.g1 { flex: 0 0 auto; }
       .bp-colL .bp-fill > table.bp { height: auto; }
       .bp-colL table.bp td { height: 6.2mm; }
-      .bp-colL table.bp th { height: 5.6mm; }
+      .bp-colL table.bp th { height: 8mm; }
       .bp-colL .bp-lines { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
       .bp-colL .bp-lines .ln { flex: 1 1 0; min-height: 5.5mm; }
       .bp-fill.gr { flex: 1 1 0; }
@@ -1025,7 +1025,7 @@
       #breedPrintSheet .ps-date { font-size: 9.5px; }
       table.bp { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4px; }
       table.bp th, table.bp td { border: 1px solid #222; padding: 1px 3px; font-size: 9px; text-align: center; vertical-align: middle; overflow: hidden; }
-      table.bp th { background: #cfe8cb !important; font-weight: 800; font-size: 9px; line-height: 1.15; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.bp th { background: #cfe8cb !important; font-weight: 800; font-size: 8.6px; line-height: 1.2; white-space: nowrap; padding: 2px 1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.l { text-align: left; font-weight: 600; padding-left: 4px; }
       table.bp td.small { font-size: 7.5px; white-space: nowrap; }
       table.bp td.num { font-size: 10px; font-weight: 700; }
@@ -3051,7 +3051,7 @@
       }
     });
 
-    const COLG = '<colgroup><col style="width:20%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:15%"><col style="width:8%"><col style="width:9%"><col style="width:9%"></colgroup>';
+    const COLG = '<colgroup><col style="width:19%"><col style="width:10%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup>';
     const FEED_ITEMS = ['', 'ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า'];
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
@@ -3110,7 +3110,7 @@
             <table class="bp">
               ${COLG}
               <thead>
-                <tr><th>ชนิด</th><th>รายงาน PigPro</th><th>ตรวจนับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่</th><th>วัน/เดือน/ปี</th></tr>
+                <tr><th>ชนิด</th><th>รายงาน<br>PigPro</th><th>ตรวจ<br>นับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อ<br>เอกสาร</th><th>เลขที่<br>เอกสาร</th><th>วันที่</th></tr>
               </thead>
               <tbody>${leftRows}</tbody>
             </table>
@@ -3123,7 +3123,7 @@
               ${COLG}
               <thead>
                 <tr><th colspan="4">การตรวจนับอาหารคงเหลือ</th><th colspan="2">สาเหตุผลต่าง</th><th colspan="4"></th></tr>
-                <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th><th>รับเข้า</th><th>ใช้ไป</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่เอกสาร</th><th>วัน/เดือน/ปี</th></tr>
+                <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th><th>รับเข้า</th><th>ใช้ไป</th><th>รายการ</th><th>ชื่อ<br>เอกสาร</th><th>เลขที่<br>เอกสาร</th><th>วันที่</th></tr>
               </thead>
               <tbody>${feedRows}</tbody>
             </table>
