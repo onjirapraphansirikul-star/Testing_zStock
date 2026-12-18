@@ -997,30 +997,38 @@
       body.mode-breed #breedApp > *:not(#breedPrintSheet) { display: none !important; }
       body.mode-breed #breedPrintSheet { display: flex !important; flex-direction: column; width: 100%; height: 282mm; color: #000; font-size: 9px; overflow: hidden; }
       .bp-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2px; }
-      .bp-head .co { font-size: 13px; font-weight: 800; }
-      .bp-sub { font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
-      .bp-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 9.5px; margin-bottom: 4px; }
+      .bp-head .co { font-size: 16px; font-weight: 800; letter-spacing: .2px; }
+      .bp-head > span:last-child { font-size: 11px; }
+      .bp-sub { font-size: 12.5px; font-weight: 800; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 2px solid #000; }
+      .bp-meta { display: flex; flex-wrap: wrap; gap: 3px 22px; font-size: 10.5px; margin-bottom: 5px; }
       .bp-meta b { font-weight: 700; }
-      .bp-cols { display: grid; grid-template-columns: 1.12fr 1fr; gap: 5px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+      .bp-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 5px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
       .bp-colL, .bp-colR { display: flex; flex-direction: column; min-height: 0; }
       .bp-fill { display: flex; min-height: 0; }
       .bp-fill > table.bp { height: 100%; margin-bottom: 0; }
       .bp-fill.g3 { flex: 3 1 0; } .bp-fill.g1 { flex: 1 1 0; }
       .bp-fill.gr { flex: 1 1 0; }
-      .bp-sec { font-size: 8.5px; font-weight: 800; margin: 3px 0 0 0; }
+      .bp-sec { font-size: 9.5px; font-weight: 800; margin: 4px 0 0 0; }
       .bp-lines { margin-bottom: 3px; }
-      .bp-lines .ln { border-bottom: 1px solid #000; min-height: 5.6mm; font-size: 8.5px; padding: 1px 2px; line-height: 1.35; }
-      .bp-bottom { margin-top: auto; padding-top: 4px; }
+      .bp-lines .ln { border-bottom: 1px solid #000; min-height: 6mm; font-size: 9.5px; padding: 1px 2px; line-height: 1.35; }
+      .bp-bottom { margin-top: auto; padding-top: 5px; }
+      #breedPrintSheet table.print-sign-tbl td { padding: 3px 4px 4px 4px; }
+      #breedPrintSheet .ps-sig-area { height: 44px; }
+      #breedPrintSheet .ps-sig-area img { max-height: 42px; }
+      #breedPrintSheet .ps-role { font-size: 10.5px; }
+      #breedPrintSheet .ps-name { font-size: 9px; }
+      #breedPrintSheet .ps-date { font-size: 9.5px; }
       table.bp { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4px; }
-      table.bp th, table.bp td { border: 1px solid #000; padding: 1px 2px; font-size: 7.5px; text-align: center; vertical-align: middle; overflow: hidden; }
-      table.bp th { background: #dcefd9 !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      table.bp td.l { text-align: left; font-weight: 600; }
-      table.bp td.small { font-size: 6.8px; }
+      table.bp th, table.bp td { border: 1px solid #222; padding: 1px 3px; font-size: 9px; text-align: center; vertical-align: middle; overflow: hidden; }
+      table.bp th { background: #cfe8cb !important; font-weight: 800; font-size: 9px; line-height: 1.15; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.bp td.l { text-align: left; font-weight: 600; white-space: nowrap; }
+      table.bp td.small { font-size: 8px; white-space: nowrap; }
+      table.bp td.num { font-size: 10px; font-weight: 700; }
       table.bp tr.sumrow td { background: #e5e7eb !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.sow-on { background: #d1d5db !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      table.bp td.tot { background: #dcefd9 !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.bp td.tot { background: #cfe8cb !important; font-size: 9.5px; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .bp-note { border-bottom: 1px dotted #000; min-height: 13px; font-size: 8.5px; padding: 1px 2px; margin-bottom: 2px; }
-      .bp-legend { font-size: 7.5px; margin: 0 0 3px 0; }
+      .bp-legend { font-size: 8.5px; margin: 0 0 4px 0; }
       .bp-legend i { display: inline-block; width: 10px; height: 8px; background: #d1d5db; border: 1px solid #000; vertical-align: middle; margin-right: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
@@ -3028,21 +3036,22 @@
         r.keys.forEach(k => { const v = (pd[k] || {}).counted; if (v !== '' && v !== undefined) { tot += Number(v) || 0; has = true; } });
         const pro = nv(g.pigpro);
         const cnt = has ? tot : '';
-        leftRows += `<tr class="sumrow"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+        leftRows += `<tr class="sumrow"><td class="l">${escapeHtml(r.label)}</td><td class="num">${pro}</td><td class="num">${cnt}</td><td class="num">${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       } else {
         const d = r.key ? (pd[r.key] || {}) : {};
         const pro = nv(d.pigpro), cnt = nv(d.counted);
         const showDiff = (pro !== '' && cnt !== '') ? fd(calc(pro, cnt)) : '';
-        leftRows += `<tr><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${showDiff}</td><td class="small">${escapeHtml(r.c || '')}</td><td></td><td class="l small">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
+        leftRows += `<tr><td class="l">${escapeHtml(r.label)}</td><td class="num">${pro}</td><td class="num">${cnt}</td><td class="num">${showDiff}</td><td class="small">${escapeHtml(r.c || '')}</td><td></td><td class="l small">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
       }
     });
 
+    const COLG = '<colgroup><col style="width:17%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:6%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup>';
+    const FEED_ITEMS = ['', 'ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า'];
     let feedRows = '';
-    (state.feedData || []).forEach(f => {
+    (state.feedData || []).forEach((f, i) => {
       const rp = nv(f.report), ct = nv(f.counted);
-      feedRows += `<tr style="height:${(100 / Math.max(1, (state.feedData || []).length)).toFixed(2)}%"><td>${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${fd(calc(rp, ct))}</td></tr>`;
+      feedRows += `<tr><td class="num">${escapeHtml(f.code || '')}</td><td class="num">${rp}</td><td class="num">${ct}</td><td class="num">${fd(calc(rp, ct))}</td><td>${escapeHtml(f.causeIn || '')}</td><td>${escapeHtml(f.causeOut || '')}</td><td class="l small">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
     });
-
 
     const pigLines = [];
     [['piglet', 'ลูกสุกร'], ['boar', 'พ่อพันธุ์'], ['sow', 'แม่พันธุ์']].forEach(([k, name]) => {
@@ -3051,10 +3060,6 @@
     });
     if ((state.pigNote || '').trim()) pigLines.push(state.pigNote.trim());
     const feedLines = [];
-    (state.feedData || []).forEach((f, i) => {
-      const parts = [f.causeIn ? `รับเข้า: ${f.causeIn}` : '', f.causeOut ? `ใช้ไป: ${f.causeOut}` : ''].filter(Boolean).join(', ');
-      if (parts) feedLines.push(`เบอร์ ${f.code || (i + 1)} — ${parts}`);
-    });
     if ((state.feedNote || '').trim()) feedLines.push(state.feedNote.trim());
     const mkLines = (arr, min) => {
       const n = Math.max(min, arr.length);
@@ -3073,7 +3078,7 @@
         const v = state.grid[c][i];
         if (sow) tot[c][0] += 1;
         tot[c][1] += Number(v) || 0;
-        tr += `<td class="${sow ? 'sow-on' : ''}">${i + 1}</td><td>${escapeHtml(v)}</td>`;
+        tr += `<td class="${sow ? 'sow-on' : ''}" style="font-size:9.5px;">${i + 1}</td><td class="num">${escapeHtml(v)}</td>`;
       });
       penRows += tr + '</tr>';
     }
@@ -3097,7 +3102,7 @@
         <div class="bp-colL">
           <div class="bp-fill g3">
             <table class="bp">
-              <colgroup><col style="width:17%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:6%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup>
+              ${COLG}
               <thead>
                 <tr><th>ชนิด</th><th>รายงาน PigPro</th><th>ตรวจนับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่</th><th>วัน/เดือน/ปี</th></tr>
               </thead>
@@ -3109,14 +3114,15 @@
 
           <div class="bp-fill g1">
             <table class="bp">
+              ${COLG}
               <thead>
-                <tr><th colspan="4">การตรวจนับอาหารคงเหลือ</th></tr>
-                <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th></tr>
+                <tr><th colspan="4">การตรวจนับอาหารคงเหลือ</th><th colspan="2">สาเหตุผลต่าง</th><th colspan="4"></th></tr>
+                <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th><th>รับเข้า</th><th>ใช้ไป</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่เอกสาร</th><th>วัน/เดือน/ปี</th></tr>
               </thead>
               <tbody>${feedRows}</tbody>
             </table>
           </div>
-          <div class="bp-sec">หมายเหตุ / ระบุสาเหตุผลต่าง (อาหาร)</div>
+          <div class="bp-sec">หมายเหตุ (อาหาร)</div>
           <div class="bp-lines">${mkLines(feedLines, 5)}</div>
         </div>
 
