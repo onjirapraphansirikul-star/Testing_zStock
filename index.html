@@ -771,8 +771,6 @@
     }
     .sign-preview-box img { max-height: 68px; max-width: 100%; object-fit: contain; }
     .sign-preview-empty { font-size: 0.78rem; color: #94a3b8; text-align: center; }
-    .sign-card-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
-    .sign-card-actions .btn { flex: 1; padding: 7px 6px; font-size: 0.76rem; }
 
     .modal-backdrop {
       position: fixed;
@@ -1435,8 +1433,8 @@
           </div>
         </div>
         <div class="field" id="fatFarmerWrap">
-          <label>ชื่อเกษตรกร:</label>
-          <input type="text" id="fat_hdr_farmerName" placeholder="ระบุชื่อเกษตรกร" onchange="fatUpdateHeader('farmerName', this.value)" />
+          <label>ชื่อเกษตรกร (แยกแต่ละหลัง):</label>
+          <input type="text" id="fat_hdr_farmerName" placeholder="ระบุชื่อเกษตรกรหลังนี้" onchange="fatUpdateHeader('farmerName', this.value)" />
         </div>
         <div class="field">
           <label>ชื่อเล้า:</label>
@@ -1542,14 +1540,18 @@
       </div>
     </div>
 
-    <!-- Tab 3: เซ็นลายเซ็นรับรู้ 5 ช่อง (หมูขุน) -->
+    <!-- Tab 3: เซ็นชื่อ (แยกเกษตรกรแต่ละหลัง + 4 ฝ่ายร่วม) -->
     <div class="fat-tab-pane" id="fatTabSign">
       <div class="card">
         <div class="section-title fat-section-title">
-          <span>✍️ เซ็นลายเซ็นรับรู้ผลการตรวจนับ (ครบ 5 ฝ่าย)</span>
-          <button type="button" class="btn btn-settings" style="font-size:0.76rem; padding:6px 10px;" onclick="openSigSettingsModal()">⚙️ ตั้งค่ารูปลายเซ็น (ผู้ตรวจนับ/บัญชี)</button>
+          <span>✍️ ลงนามเซ็นชื่อรับผลการตรวจนับ</span>
+          <button type="button" class="btn btn-settings" style="font-size:0.76rem; padding:6px 10px;" onclick="openSigSettingsModal()">⚙️ ตั้งค่ารูปลายเซ็น</button>
         </div>
-        <div class="sign-cards-grid" id="fatSignGrid"></div>
+        <div style="font-weight:700; color:#0f766e; margin-bottom:8px; font-size:0.9rem;">🌾 ลายเซ็นเกษตรกรประจำ <span id="currentHouseSignLabel" style="text-decoration:underline;">หลังที่ 1</span></div>
+        <div class="sign-cards-grid" id="fatFarmerSignGrid" style="margin-bottom:14px;"></div>
+
+        <div style="font-weight:700; color:#0f766e; margin-bottom:8px; font-size:0.9rem;">👥 ลายเซ็นผู้ตรวจนับ / สัตวบาล / บัญชี / ผู้จัดการ (ใช้ร่วมกันทุกหลัง)</div>
+        <div class="sign-cards-grid" id="fatCommonSignGrid"></div>
       </div>
     </div>
 
@@ -1599,7 +1601,7 @@
     </div>
   </div>
 
-  <!-- หน้าพิมพ์ A4 สำหรับหมูขุน (2 หลังใน 1 หน้า) -->
+  <!-- หน้าพิมพ์ A4 สำหรับหมูขุน -->
   <div id="fatPrintSheet"></div>
 </div>
 
@@ -1729,111 +1731,28 @@
   let activeMode = 'home'; // 'home' | 'breed' | 'fat'
 
   const PROMOTE_FARM_LIST = [
-    'สส.FAT-พิบูลมังสาหาร',
-    'ฟ-FAT-ชัยภูมิ-BOI',
-    'ฟ-BRD-น้ำใส2-ชย',
-    'ฟ-BG-สกลนคร',
-    'สส.FAT-โชคชัย',
-    'สส-FAT-ชุมแพ-ขก',
-    'ฟ-BG-ชุมพวง-นม',
-    'ฟ-BG-จัตุรัส-ชย',
-    'สส-BRD-วารินชำราบ-อบ',
-    'สส-FAT-อำนาจเจริญ',
-    'สส-FAT-กาฬสินธุ์',
-    'ฟ-BG-อุดรธานี',
-    'ฟ-BG-ศรีมงคล-อด',
-    'สส-BG-อุดรธานี',
-    'สส-BG-หนองคาย',
-    'สส-FAT-อุดรธานี',
-    'สส-FAT-หนองคาย',
-    'สส-FAT-เลย',
-    'สส-FAT-ร้อยเอ็ด (I)',
-    'สส-BG-ยโสธร',
-    'สส-FAT-ยโสธร',
-    'สส-BG-ขอนแก่น',
-    'สส-FAT-ขอนแก่น',
-    'สส-FAT-มหาสารคาม',
-    'สส-BG-นครราชสีมา',
-    'สส-FAT-นครราชสีมา',
-    'ฟ-BG-ร้อยเอ็ด-รอ AI',
-    'ฟ-FAT-สีคิ้ว-นม',
-    'สส-FAT-ชัยภูมิ',
-    'ฟ-BG-นครราชสีมา',
-    'ฟ-BG-โชคชัย-นม',
-    'ฟ-BG-บุรีรัมย์',
-    'สส-FAT-สีสุราช-มค',
-    'สส-FAT-มุกดาหาร',
-    'สส-FAT-บึงกาฬ',
-    'สส.FAT-สกลนคร',
-    'สส-FAT-สุรินทร์',
-    'สส-FAT-หนองบัวลำภู',
-    'ฟ-BRD-คอนสวรรค์-BOI',
-    'ฟ-BG-อุบลราชธานี',
-    'สส-FAT-บุรีรัมย์',
-    'สส-FAT-ศรีสะเกษ',
-    'ฟ-BG-สุรินทร์',
-    'ฟ-BG-ยโสธร',
-    'ฟ-BG-ขอนแก่น',
-    'ฟ-BG-บ้านเขว้า-ชย',
-    'ฟ-BG-ภูแลนคา-ชย',
-    'ฟ-BG-ท่าจะหลุง',
-    'ฟ-BG-พระยืน',
-    'สส-FAT-โพนพิสัย-นค',
-    'ฟ-BG-หนองคาย',
-    'ฟ-BG-ช่อผกา',
-    'ฟ-BG-อำนาจเจริญ',
-    'ฟ-FAT-เขาพริก',
-    'สส.สุกรขุนวานรนิวาส',
-    'สส.สุกรขุนบ้านผือ',
-    'สส.สุกรขุนหนองสองห้อง',
-    'ฟาร์มน้ำยืน',
-    'ฟาร์มบ้านม่วง',
-    'ฟาร์มบุณฑริก',
-    'สส.สุกรขุนศรีเมืองใหม่',
-    'สส.สุกรขุนกันทรลักษ์',
-    'สส.สุกรขุนโนนคูณ',
-    'สส.สุกรขุนพิมาย',
-    'สส.สุกรขุนระเว',
-    'สส.สุกรพันธุ์เลิงนกทา',
-    'สส.สุกรพันธุ์ขอนแก่นคัดทิ้ง',
-    'ฟ-BG-ศรีมงคล-อด AI',
-    'สส.สุกรขุนแก้งคร้อ'
+    'สส.FAT-พิบูลมังสาหาร', 'ฟ-FAT-ชัยภูมิ-BOI', 'ฟ-BRD-น้ำใส2-ชย', 'ฟ-BG-สกลนคร', 'สส.FAT-โชคชัย', 'สส-FAT-ชุมแพ-ขก', 'ฟ-BG-ชุมพวง-นม', 'ฟ-BG-จัตุรัส-ชย', 'สส-BRD-วารินชำราบ-อบ', 'สส-FAT-อำนาจเจริญ', 'สส-FAT-กาฬสินธุ์', 'ฟ-BG-อุดรธานี', 'ฟ-BG-ศรีมงคล-อด', 'สส-BG-อุดรธานี', 'สส-BG-หนองคาย', 'สส-FAT-อุดรธานี', 'สส-FAT-หนองคาย', 'สส-FAT-เลย', 'สส-FAT-ร้อยเอ็ด (I)', 'สส-BG-ยโสธร', 'สส-FAT-ยโสธร', 'สส-BG-ขอนแก่น', 'สส-FAT-ขอนแก่น', 'สส-FAT-มหาสารคาม', 'สส-BG-นครราชสีมา', 'สส-FAT-นครราชสีมา', 'ฟ-BG-ร้อยเอ็ด-รอ AI', 'ฟ-FAT-สีคิ้ว-นม', 'สส-FAT-ชัยภูมิ', 'ฟ-BG-นครราชสีมา', 'ฟ-BG-โชคชัย-นม', 'ฟ-BG-บุรีรัมย์', 'สส-FAT-สีสุราช-มค', 'สส-FAT-มุกดาหาร', 'สส-FAT-บึงกาฬ', 'สส.FAT-สกลนคร', 'สส-FAT-สุรินทร์', 'สส-FAT-หนองบัวลำภู', 'ฟ-BRD-คอนสวรรค์-BOI', 'ฟ-BG-อุบลราชธานี', 'สส-FAT-บุรีรัมย์', 'สส-FAT-ศรีสะเกษ', 'ฟ-BG-สุรินทร์', 'ฟ-BG-ยโสธร', 'ฟ-BG-ขอนแก่น', 'ฟ-BG-บ้านเขว้า-ชย', 'ฟ-BG-ภูแลนคา-ชย', 'ฟ-BG-ท่าจะหลุง', 'ฟ-BG-พระยืน', 'สส-FAT-โพนพิสัย-นค', 'ฟ-BG-หนองคาย', 'ฟ-BG-ช่อผกา', 'ฟ-BG-อำนาจเจริญ', 'ฟ-FAT-เขาพริก', 'สส.สุกรขุนวานรนิวาส', 'สส.สุกรขุนบ้านผือ', 'สส.สุกรขุนหนองสองห้อง', 'ฟาร์มน้ำยืน', 'ฟาร์มบ้านม่วง', 'ฟาร์มบุณฑริก', 'สส.สุกรขุนศรีเมืองใหม่', 'สส.สุกรขุนกันทรลักษ์', 'สส.สุกรขุนโนนคูณ', 'สส.สุกรขุนพิมาย', 'สส.สุกรขุนระเว', 'สส.สุกรพันธุ์เลิงนกทา', 'สส.สุกรพันธุ์ขอนแก่นคัดทิ้ง', 'ฟ-BG-ศรีมงคล-อด AI', 'สส.สุกรขุนแก้งคร้อ'
   ];
 
-  /* ================= AUTH & SIGNATURE STORAGE HELPERS ================= */
-  function loadAuthUsers() {
-    try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]'); } catch { return []; }
-  }
-  function saveAuthUsers(list) {
-    localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(list));
-  }
-  function loadCurrentSession() {
-    try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch { return null; }
-  }
+  function loadAuthUsers() { try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]'); } catch { return []; } }
+  function saveAuthUsers(list) { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(list)); }
+  function loadCurrentSession() { try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch { return null; } }
   function loadSigSettings() {
     try {
       const parsed = JSON.parse(localStorage.getItem(SIG_SETTINGS_KEY) || '{}');
       const def = {};
-      SIGN_ROLES.forEach(r => {
-        def[r.key] = { img: '', autoApply: (r.key === 'inspector' || r.key === 'accountant') };
-      });
+      SIGN_ROLES.forEach(r => { def[r.key] = { img: '', autoApply: (r.key === 'inspector' || r.key === 'accountant') }; });
       if (parsed && typeof parsed === 'object') {
-        SIGN_ROLES.forEach(r => {
-          if (parsed[r.key]) def[r.key] = Object.assign(def[r.key], parsed[r.key]);
-        });
+        SIGN_ROLES.forEach(r => { if (parsed[r.key]) def[r.key] = Object.assign(def[r.key], parsed[r.key]); });
       }
       return def;
     } catch {
       const def = {};
-      SIGN_ROLES.forEach(r => {
-        def[r.key] = { img: '', autoApply: (r.key === 'inspector' || r.key === 'accountant') };
-      });
+      SIGN_ROLES.forEach(r => { def[r.key] = { img: '', autoApply: (r.key === 'inspector' || r.key === 'accountant') }; });
       return def;
     }
   }
-  function persistSigSettings() {
-    localStorage.setItem(SIG_SETTINGS_KEY, JSON.stringify(sigSettings));
-  }
+  function persistSigSettings() { localStorage.setItem(SIG_SETTINGS_KEY, JSON.stringify(sigSettings)); }
 
   let currentUser = loadCurrentSession();
   let sigSettings = loadSigSettings();
@@ -1847,9 +1766,7 @@
   function normalizeSignaturesObj(sigObj) {
     const base = createEmptySignatures();
     if (sigObj && typeof sigObj === 'object') {
-      SIGN_ROLES.forEach(r => {
-        base[r.key] = Object.assign({ img: '', name: '', date: '' }, sigObj[r.key] || {});
-      });
+      SIGN_ROLES.forEach(r => { base[r.key] = Object.assign({ img: '', name: '', date: '' }, sigObj[r.key] || {}); });
     }
     return base;
   }
@@ -1858,7 +1775,6 @@
     if (!reportObj) return;
     reportObj.signatures = normalizeSignaturesObj(reportObj.signatures);
     const defaultDate = (reportObj.header && reportObj.header.date) || new Date().toISOString().slice(0, 10);
-
     SIGN_ROLES.forEach(r => {
       const sConf = sigSettings[r.key];
       if (!reportObj.signatures[r.key].img && sConf && sConf.img && sConf.autoApply) {
@@ -1885,22 +1801,12 @@
       const imgHtml = item.img ? `<img src="${item.img}" alt="${escapeHtml(r.label)}" />` : '';
       const dateStr = item.date ? formatDateSlash(item.date) : (item.img && fallbackDate ? formatDateSlash(fallbackDate) : '____/____/______');
       const nameHtml = item.name ? `<div class="ps-name">(${escapeHtml(item.name)})</div>` : '';
-      return `
-        <td>
-          <div class="ps-sig-area">${imgHtml}</div>
-          <div class="ps-line"></div>
-          <div class="ps-role">${escapeHtml(r.label)}</div>
-          ${nameHtml}
-          <div class="ps-date">วันที่ ${escapeHtml(dateStr)}</div>
-        </td>
-      `;
+      return `<td><div class="ps-sig-area">${imgHtml}</div><div class="ps-line"></div><div class="ps-role">${escapeHtml(r.label)}</div>${nameHtml}<div class="ps-date">วันที่ ${escapeHtml(dateStr)}</div></td>`;
     }).join('');
     return `<table class="print-sign-tbl"><tr>${cells}</tr></table>`;
   }
 
-  function isFarmSelected(pf) {
-    return /^(ฟ-|ฟ\.|ฟาร์ม)/i.test(String(pf || '').trim());
-  }
+  function isFarmSelected(pf) { return /^(ฟ-|ฟ\.|ฟาร์ม)/i.test(String(pf || '').trim()); }
 
   function syncFarmModeFields(mode) {
     if (mode === 'breed') {
@@ -1909,14 +1815,7 @@
       const cWrap = document.getElementById('breedCvWrap');
       if (fWrap) fWrap.style.display = isFarm ? 'none' : '';
       if (cWrap) cWrap.style.display = isFarm ? 'none' : '';
-      if (isFarm) {
-        state.header.farmerName = '';
-        state.header.cv = '';
-        const fEl = document.getElementById('hdr_farmerName');
-        const cEl = document.getElementById('hdr_cv');
-        if (fEl) fEl.value = '';
-        if (cEl) cEl.value = '';
-      }
+      if (isFarm) { state.header.farmerName = ''; state.header.cv = ''; }
     } else {
       const isFarm = isFarmSelected(fatState.header.promoteFarm);
       const fWrap = document.getElementById('fatFarmerWrap');
@@ -1924,11 +1823,10 @@
       if (fWrap) fWrap.style.display = isFarm ? 'none' : '';
       if (cvEl && cvEl.parentElement) cvEl.parentElement.style.display = isFarm ? 'none' : '';
       if (isFarm) {
-        fatState.header.farmerName = '';
-        fatState.header.cv = '';
-        const fEl = document.getElementById('fat_hdr_farmerName');
-        if (fEl) fEl.value = '';
-        if (cvEl) cvEl.value = '';
+        fatState.header.farmerName = ''; fatState.header.cv = '';
+        if (fatState.houses && fatState.houses[fatState.activeHouse]) {
+          fatState.houses[fatState.activeHouse].farmerName = '';
+        }
       }
     }
   }
@@ -1955,52 +1853,36 @@
   }
 
   let customFatPrintReport = null;
-
   function printMode(mode) {
     document.body.classList.remove('mode-breed', 'mode-fat');
     document.body.classList.add(mode === 'breed' ? 'mode-breed' : 'mode-fat');
-    if (mode === 'breed' && typeof renderBreedPrintSheet === 'function') {
-      renderBreedPrintSheet();
-    }
-    if (mode === 'fat' && typeof renderFatPrintSheet === 'function') {
-      renderFatPrintSheet(customFatPrintReport || fatState);
-    }
+    if (mode === 'breed' && typeof renderBreedPrintSheet === 'function') renderBreedPrintSheet();
+    if (mode === 'fat' && typeof renderFatPrintSheet === 'function') renderFatPrintSheet(customFatPrintReport || fatState);
     window.print();
   }
 
   window.addEventListener('beforeprint', () => {
-    if (activeMode === 'breed' && typeof renderBreedPrintSheet === 'function') {
-      renderBreedPrintSheet();
-    }
-    if (activeMode === 'fat' && typeof renderFatPrintSheet === 'function') {
-      renderFatPrintSheet(customFatPrintReport || fatState);
-    }
+    if (activeMode === 'breed' && typeof renderBreedPrintSheet === 'function') renderBreedPrintSheet();
+    if (activeMode === 'fat' && typeof renderFatPrintSheet === 'function') renderFatPrintSheet(customFatPrintReport || fatState);
   });
-
-  window.addEventListener('afterprint', () => {
-    customFatPrintReport = null;
-  });
+  window.addEventListener('afterprint', () => { customFatPrintReport = null; });
 
   function updateHomeMeta() {
     const bPending = savedReports.filter(r => !r.syncedToSheet).length;
     const fList = (typeof fatSavedReports !== 'undefined') ? fatSavedReports : [];
     const fPending = fList.filter(r => !r.syncedToSheet).length;
-
-    const bEl = document.getElementById('homeBreedMeta');
-    const fEl = document.getElementById('homeFatMeta');
-    if (bEl) bEl.textContent = `คลัง: ${savedReports.length} ใบ` + (bPending ? ` (รอส่ง ${bPending})` : '');
-    if (fEl) fEl.textContent = `คลัง: ${fList.length} ใบ` + (fPending ? ` (รอส่ง ${fPending})` : '');
-
+    document.getElementById('homeBreedMeta').textContent = `คลัง: ${savedReports.length} ใบ` + (bPending ? ` (รอส่ง ${bPending})` : '');
+    document.getElementById('homeFatMeta').textContent = `คลัง: ${fList.length} ใบ` + (fPending ? ` (รอส่ง ${fPending})` : '');
     const hNet = document.getElementById('homeNetBadge');
     if (hNet) {
       const online = navigator.onLine;
-      hNet.textContent = online ? '🟢 ออนไลน์ — พร้อมใช้งาน' : '🔴 ออฟไลน์ — บันทึกในเครื่องได้ตามปกติ';
+      hNet.textContent = online ? '🟢 ออนไลน์ — พร้อมใช้งาน' : '🔴 ออฟไลน์';
       hNet.style.color = online ? '#86efac' : '#fca5a5';
     }
   }
 
   /* =====================================================================
-     ส่วนที่ 1: ระบบหมูพันธุ์
+     ส่วนที่ 1: ระบบหมูพันธุ์ (คงเดิม)
      ===================================================================== */
   const DEFAULT_PIG_ROWS = [
     { key: 'pigletA', label: 'ลูกสุกร แถว A', group: 'piglet' },
@@ -2008,10 +1890,8 @@
     { key: 'pigletC', label: 'ลูกสุกร แถว C', group: 'piglet' },
     { key: 'pigletD', label: 'ลูกสุกร แถว D', group: 'piglet' },
     { key: 'pigletSum', label: 'รวมลูกสุกร', isSum: 'piglet' },
-
     { key: 'boar', label: 'พ่อพันธุ์', group: 'boar' },
     { key: 'boarSum', label: 'รวมพ่อพันธุ์', isSum: 'boar' },
-
     { key: 'sow1', label: 'แม่ซองยืน แถว 1', group: 'sow' },
     { key: 'sow2', label: 'แม่ซองยืน แถว 2', group: 'sow' },
     { key: 'sow3', label: 'แม่ซองยืน แถว 3', group: 'sow' },
@@ -2019,7 +1899,6 @@
     { key: 'sowFarrow', label: 'แม่ซองคลอด', group: 'sow' },
     { key: 'sowSum', label: 'รวมแม่พันธุ์', isSum: 'sow' }
   ];
-
   const PIGLET_SYNC_MAP = { A: 'pigletA', B: 'pigletB', C: 'pigletC', D: 'pigletD' };
   const FEED_ROW_COUNT = 4;
 
@@ -2028,29 +1907,19 @@
     while (res.length < targetLen) res.push(fillVal);
     return res;
   }
-
   function getPromoteFarmDisplay(h) {
     if (!h) return '';
     if (h.promoteFarm) return h.promoteFarm;
     if (h.promote && h.farm && h.promote !== h.farm) return `${h.promote} / ${h.farm}`;
     return h.farm || h.promote || '';
   }
-
   function applyPromoteFarmToHeaderObj(headerObj, val) {
     const clean = String(val || '').trim();
     headerObj.promoteFarm = clean;
-    if (!clean) {
-      headerObj.promote = '';
-      headerObj.farm = '';
-    } else if (clean.startsWith('สส')) {
-      headerObj.promote = clean;
-      headerObj.farm = '';
-    } else {
-      headerObj.promote = '';
-      headerObj.farm = clean;
-    }
+    if (!clean) { headerObj.promote = ''; headerObj.farm = ''; }
+    else if (clean.startsWith('สส')) { headerObj.promote = clean; headerObj.farm = ''; }
+    else { headerObj.promote = ''; headerObj.farm = clean; }
   }
-
   function applyPromoteFarmToHeader(val) {
     applyPromoteFarmToHeaderObj(state.header, val);
     syncFarmModeFields('breed');
@@ -2060,39 +1929,21 @@
     const today = new Date().toISOString().slice(0, 10);
     const pigData = {};
     DEFAULT_PIG_ROWS.forEach(r => {
-      if (!r.isSum) {
-        pigData[r.key] = { pigpro: '', counted: '', cause: '', docName: '', docNo: '', docDate: '' };
-      } else {
-        pigData[r.key] = { pigpro: '', cause: '' };
-      }
+      if (!r.isSum) pigData[r.key] = { pigpro: '', counted: '', cause: '', docName: '', docNo: '', docDate: '' };
+      else pigData[r.key] = { pigpro: '', cause: '' };
     });
-    const feedData = Array.from({ length: FEED_ROW_COUNT }, () => ({
-      code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: ''
-    }));
+    const feedData = Array.from({ length: FEED_ROW_COUNT }, () => ({ code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: '' }));
     const keepPF = keepHeader ? getPromoteFarmDisplay(keepHeader) : '';
     const fresh = {
-      reportId: null,
-      savedAt: null,
-      syncedToSheet: false,
-      sheetName: '',
+      reportId: null, savedAt: null, syncedToSheet: false, sheetName: '',
       header: {
-        date: keepHeader ? keepHeader.date : today,
-        farmerName: keepHeader ? (keepHeader.farmerName || '') : '',
-        cv: keepHeader ? (keepHeader.cv || '') : '',
-        barnName: '',
-        typeF: true, typeM: false, typeRI: false,
-        promoteFarm: keepPF,
-        promote: keepHeader ? (keepHeader.promote || '') : '',
-        farm: keepHeader ? (keepHeader.farm || '') : ''
+        date: keepHeader ? keepHeader.date : today, farmerName: keepHeader ? (keepHeader.farmerName || '') : '',
+        cv: keepHeader ? (keepHeader.cv || '') : '', barnName: '', typeF: true, typeM: false, typeRI: false,
+        promoteFarm: keepPF, promote: keepHeader ? (keepHeader.promote || '') : '', farm: keepHeader ? (keepHeader.farm || '') : ''
       },
       grid: { A: Array(PEN_COUNT).fill(''), B: Array(PEN_COUNT).fill(''), C: Array(PEN_COUNT).fill(''), D: Array(PEN_COUNT).fill('') },
       sows: { A: Array(PEN_COUNT).fill(false), B: Array(PEN_COUNT).fill(false), C: Array(PEN_COUNT).fill(false), D: Array(PEN_COUNT).fill(false) },
-      pigData,
-      pigNote: '',
-      feedData,
-      feedNote: '',
-      signatures: createEmptySignatures(),
-      logs: []
+      pigData, pigNote: '', feedData, feedNote: '', signatures: createEmptySignatures(), logs: []
     };
     applyDefaultSignaturesToReport(fresh);
     return fresh;
@@ -2100,14 +1951,10 @@
 
   function normalizeState(obj) {
     const base = Object.assign(createInitialState(), obj || {});
-    if (!base.header.promoteFarm) {
-      base.header.promoteFarm = getPromoteFarmDisplay(base.header);
-    }
+    if (!base.header.promoteFarm) base.header.promoteFarm = getPromoteFarmDisplay(base.header);
     DEFAULT_PIG_ROWS.forEach(r => {
       if (r.isSum) {
         if (!base.pigData[r.key]) base.pigData[r.key] = { pigpro: '', cause: '' };
-        if (base.pigData[r.key].pigpro === undefined) base.pigData[r.key].pigpro = '';
-        if (base.pigData[r.key].cause === undefined) base.pigData[r.key].cause = '';
       }
     });
     if (!base.grid) base.grid = {};
@@ -2116,13 +1963,7 @@
       base.grid[c] = padArray(base.grid[c], PEN_COUNT, '');
       base.sows[c] = padArray(base.sows[c], PEN_COUNT, false);
     });
-    if (!Array.isArray(base.feedData)) {
-      base.feedData = createInitialState().feedData;
-    } else {
-      base.feedData = base.feedData.map(f => Object.assign({
-        code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: ''
-      }, f || {}));
-    }
+    if (!Array.isArray(base.feedData)) base.feedData = createInitialState().feedData;
     base.signatures = normalizeSignaturesObj(obj && obj.signatures ? obj.signatures : base.signatures);
     return base;
   }
@@ -2133,1094 +1974,83 @@
   let comboActiveIdx = -1;
   let comboFiltered = [];
 
-  function getGSheetUrl() {
-    return (localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_GSHEET_URL || '').trim();
-  }
-
+  function getGSheetUrl() { return (localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_GSHEET_URL || '').trim(); }
   function saveGSheetUrl(val, showAlert = false) {
     const clean = val.trim();
     localStorage.setItem(GSHEET_URL_KEY, clean);
     document.getElementById('gsheetUrlInput').value = clean;
     if (showAlert) alert(clean ? '✅ บันทึกลิงก์ Google Sheet เรียบร้อย!' : 'ล้างลิงก์แล้ว');
   }
-
-  function loadCurrent() {
-    try {
-      const raw = localStorage.getItem(CURRENT_KEY);
-      if (!raw) return createInitialState();
-      return normalizeState(JSON.parse(raw));
-    } catch { return createInitialState(); }
-  }
-
-  function loadSavedReports() {
-    try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; }
-  }
-
+  function loadCurrent() { try { const raw = localStorage.getItem(CURRENT_KEY); return raw ? normalizeState(JSON.parse(raw)) : createInitialState(); } catch { return createInitialState(); } }
+  function loadSavedReports() { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; } }
   function saveState(msg = 'บันทึกอัตโนมัติ') {
     localStorage.setItem(CURRENT_KEY, JSON.stringify(state));
     document.getElementById('saveStatus').textContent = `● ${msg} (${new Date().toTimeString().slice(0, 8)})`;
   }
-
-  function persistSavedReports() {
-    localStorage.setItem(SAVED_KEY, JSON.stringify(savedReports));
-    renderSavedReports();
-    updateNetworkUI();
-  }
+  function persistSavedReports() { localStorage.setItem(SAVED_KEY, JSON.stringify(savedReports)); renderSavedReports(); updateNetworkUI(); }
 
   function updateNetworkUI() {
     const pendingCount = savedReports.filter(r => !r.syncedToSheet).length;
     const online = navigator.onLine;
     const badge = document.getElementById('netStatusBadge');
     if (badge) {
-      badge.textContent = (online ? '🟢 ออนไลน์' : '🔴 ออฟไลน์ (เก็บข้อมูลในเครื่อง)') +
-        (pendingCount > 0 ? ` · ⏳ รอส่ง Sheet ${pendingCount} ใบ` : '');
+      badge.textContent = (online ? '🟢 ออนไลน์' : '🔴 ออฟไลน์') + (pendingCount > 0 ? ` · ⏳ รอส่ง ${pendingCount}` : '');
       badge.style.color = online ? (pendingCount > 0 ? '#fde047' : '#86efac') : '#fca5a5';
     }
     const btnAll = document.getElementById('btnSyncAll');
-    if (btnAll) {
-      btnAll.textContent = `☁️ ส่งที่รอทั้งหมดเข้า Sheet (${pendingCount} ใบ)`;
-      btnAll.style.display = pendingCount > 0 ? 'inline-flex' : 'none';
-    }
-
-    const fList = (typeof fatSavedReports !== 'undefined') ? fatSavedReports : [];
-    const fatPending = fList.filter(r => !r.syncedToSheet).length;
-    const fBadge = document.getElementById('fat_netStatusBadge');
-    if (fBadge) {
-      fBadge.textContent = (online ? '🟢 ออนไลน์' : '🔴 ออฟไลน์ (เก็บข้อมูลในเครื่อง)') +
-        (fatPending > 0 ? ` · ⏳ รอส่ง Sheet ${fatPending} ใบ` : '');
-      fBadge.style.color = online ? (fatPending > 0 ? '#fde047' : '#86efac') : '#fca5a5';
-    }
-    const fBtnAll = document.getElementById('fat_btnSyncAll');
-    if (fBtnAll) {
-      fBtnAll.textContent = `☁️ ส่งที่รอทั้งหมดเข้า Sheet (${fatPending} ใบ)`;
-      fBtnAll.style.display = fatPending > 0 ? 'inline-flex' : 'none';
-    }
+    if (btnAll) { btnAll.textContent = `☁️ ส่งที่รอทั้งหมดเข้า Sheet (${pendingCount} ใบ)`; btnAll.style.display = pendingCount > 0 ? 'inline-flex' : 'none'; }
     updateHomeMeta();
+  }
+
+  async function postReportToGoogleSheet(reportObj, customUrl = null) {
+    const url = (customUrl || getGSheetUrl()).trim();
+    if (!url) return { ok: false, error: 'ยังไม่ได้ตั้งลิงก์ Google Apps Script' };
+    const syncNonce = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6);
+    reportObj.syncNonce = syncNonce;
+    const payload = JSON.parse(JSON.stringify(reportObj));
+    payload.reportType = payload.reportType || 'breeding';
+    if (payload.signatures) {
+      Object.keys(payload.signatures).forEach(k => { if (payload.signatures[k]) delete payload.signatures[k].img; });
+    }
+    const body = JSON.stringify(payload);
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+      const text = await res.text();
+      let json = null; try { json = JSON.parse(text); } catch (e) {}
+      if (json && json.status === 'ok') return { ok: true, sheetName: json.sheetName };
+      return { ok: false, error: (json && json.message) || 'Apps Script ตอบกลับไม่สำเร็จ' };
+    } catch (err) {
+      return { ok: false, error: err.message || 'ส่งไม่สำเร็จ' };
+    }
+  }
+
+  async function saveAndNewReport() {
+    if (!hasAnyData(state)) { alert('ยังไม่มีข้อมูลให้บันทึก'); return; }
+    if (!state.header.barnName.trim()) {
+      const name = prompt('กรุณาระบุ "เล้าที่":', 'เล้า 1');
+      if (name === null) return;
+      state.header.barnName = name.trim() || 'เล้า';
+    }
+    const snapshot = JSON.parse(JSON.stringify(state));
+    snapshot.reportId = makeReportId(snapshot.header);
+    snapshot.savedAt = formatNowThai();
+    snapshot.syncedToSheet = false;
+    savedReports.unshift(snapshot);
+    persistSavedReports();
+    state = createInitialState({ date: state.header.date, promoteFarm: state.header.promoteFarm, farmerName: state.header.farmerName });
+    initRender();
+    alert('✅ บันทึกเรียบร้อย!');
   }
 
   function makeReportId(h) {
     const dt = (h.date || new Date().toISOString().slice(0,10)).replace(/-/g, '');
     const t = new Date().toTimeString().slice(0,8).replace(/:/g, '');
-    const barn = (h.barnName || 'ไม่มีชื่อเล้า').trim().replace(/\s+/g, '_');
-    return `${dt}-${t}-${barn}`;
+    return `${dt}-${t}-${(h.barnName || 'เล้า').trim().replace(/\s+/g, '_')}`;
   }
-
-  function hasAnyData(s) {
-    if (s.header.barnName.trim() !== '' || (s.header.farmerName || '').trim() !== '') return true;
-    if (Object.values(s.pigData).some(p => p.pigpro !== '' || p.counted !== '')) return true;
-    if (s.feedData.some(f => f.code !== '' || f.report !== '' || f.counted !== '' || f.causeIn || f.causeOut)) return true;
-    if (['A','B','C','D'].some(c => s.grid[c].some(v => v !== ''))) return true;
-    if (s.sows && ['A','B','C','D'].some(c => s.sows[c].some(Boolean))) return true;
-    return false;
-  }
-
-  function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-
-  async function fetchWithTimeout(url, opts, ms) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), ms);
-    try { return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal })); }
-    finally { clearTimeout(t); }
-  }
-
-  async function postReportToGoogleSheet(reportObj, customUrl = null) {
-    const url = (customUrl || getGSheetUrl()).trim();
-    if (!url) return { ok: false, noUrl: true, error: 'ยังไม่ได้ตั้งลิงก์ Google Apps Script' };
-    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
-      return { ok: false, error: 'ลิงก์ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้าย /exec)' };
-    }
-
-    const syncNonce = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6);
-    reportObj.syncNonce = syncNonce;
-
-    const payload = JSON.parse(JSON.stringify(reportObj));
-    payload.reportType = payload.reportType || 'breeding';
-    payload.syncNonce = syncNonce;
-    if (payload.signatures) {
-      Object.keys(payload.signatures).forEach(k => {
-        if (payload.signatures[k]) delete payload.signatures[k].img;
-      });
-    }
-    const body = JSON.stringify(payload);
-
-    let firstError = '';
-    try {
-      const res = await fetchWithTimeout(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body
-      }, 25000);
-      const text = await res.text();
-      let json = null;
-      try { json = JSON.parse(text); } catch (e) {}
-      if (json && json.status === 'ok') return { ok: true, sheetName: json.sheetName };
-      if (json) return { ok: false, error: json.message || 'Apps Script ตอบกลับว่าไม่สำเร็จ' };
-      firstError = 'Apps Script ไม่ได้ตอบเป็น JSON';
-    } catch (err) {
-      firstError = err && err.name === 'AbortError' ? 'หมดเวลารอ Google (25 วินาที)' : 'เชื่อมต่อแบบอ่านผลไม่ได้';
-    }
-
-    try {
-      await fetchWithTimeout(url, {
-        method: 'POST', mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body
-      }, 25000);
-      for (const wait of [1200, 2500, 4000]) {
-        await sleep(wait);
-        try {
-          const v = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + 'checkId=' + encodeURIComponent(syncNonce), {}, 15000);
-          const vj = await v.json();
-          if (vj && vj.status === 'ok') return { ok: true, sheetName: vj.sheetName };
-        } catch (e) {}
-      }
-      return { ok: false, error: firstError + ' — ส่งแล้วแต่ยืนยันไม่ได้' };
-    } catch (err2) {
-      return { ok: false, error: firstError + ' / ' + (err2.message || 'ส่งไม่สำเร็จ') };
-    }
-  }
-
-  async function saveAndNewReport() {
-    if (!hasAnyData(state)) {
-      alert('ใบสุกรพันธุ์ปัจจุบันยังไม่มีข้อมูลให้บันทึกครับ');
-      return;
-    }
-    if (!state.header.barnName.trim()) {
-      const name = prompt('กรุณาระบุ "เล้าที่" ก่อนบันทึกใบนี้:', 'เล้า 1');
-      if (name === null) return;
-      state.header.barnName = name.trim() || 'เล้า';
-    }
-    const btn = document.getElementById('btnSaveNew');
-    const origText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳ กำลังบันทึก...';
-    let sheetMsg = '';
-    let snapshot = null;
-    try {
-      snapshot = JSON.parse(JSON.stringify(state));
-      snapshot.reportType = 'breeding';
-      if (!snapshot.reportId) snapshot.reportId = makeReportId(snapshot.header);
-      snapshot.savedAt = formatNowThai();
-      snapshot.syncedToSheet = false;
-
-      const ei = savedReports.findIndex(r => r.reportId === snapshot.reportId);
-      if (ei >= 0) savedReports[ei] = snapshot; else savedReports.unshift(snapshot);
-      persistSavedReports();
-
-      const keep = {
-        date: state.header.date, promoteFarm: state.header.promoteFarm, farm: state.header.farm,
-        promote: state.header.promote, farmerName: state.header.farmerName, cv: state.header.cv
-      };
-      state = createInitialState(keep);
-      initRender();
-      saveState('บันทึก & สร้างใบใหม่แล้ว');
-      switchTab('pigs', document.getElementById('navBtn_pigs'));
-
-      if (getGSheetUrl() && navigator.onLine) {
-        btn.textContent = '☁️ กำลังส่งเข้า Sheet...';
-        const result = await postReportToGoogleSheet(snapshot);
-        const idx = savedReports.findIndex(r => r.reportId === snapshot.reportId);
-        if (result.ok) {
-          if (idx >= 0) { savedReports[idx].syncedToSheet = true; savedReports[idx].sheetName = result.sheetName || 'Google Sheet'; }
-          sheetMsg = '\n☁️ ส่งเข้า Google Sheet เรียบร้อย!';
-        } else {
-          sheetMsg = `\n⚠️ ส่งเข้า Sheet ไม่สำเร็จ (${result.error})`;
-        }
-        persistSavedReports();
-      } else {
-        sheetMsg = '\n(บันทึกเก็บในเครื่องเรียบร้อย)';
-      }
-    } catch (err) {
-      sheetMsg = '\n⚠️ เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = origText;
-    }
-    alert(`✅ บันทึกสุกรพันธุ์ "${snapshot ? snapshot.header.barnName : ''}" แล้ว!${sheetMsg}`);
-  }
-
-  function retrySyncReport(reportId) {
-    // ... ฟังก์ชันเดิมของ breed
-  }
-
-  function loadReportForEdit(reportId) {
-    const target = savedReports.find(r => r.reportId === reportId);
-    if (!target) return;
-    if (hasAnyData(state) && state.reportId !== reportId) {
-      if (!confirm('ใบที่กำลังเปิดอยู่มีข้อมูลที่ยังไม่กดบันทึก ต้องการเปิดใบที่เลือกทับเลยไหม?')) return;
-    }
-    state = normalizeState(JSON.parse(JSON.stringify(target)));
-    initRender();
-    saveState(`เปิดแก้ไข: ${state.header.barnName}`);
-    switchTab('pigs', document.getElementById('navBtn_pigs'));
-  }
-
-  let prevBreedStateForPrint = null;
-  function printSavedReport(reportId) {
-    const target = savedReports.find(r => r.reportId === reportId);
-    if (!target) return;
-    prevBreedStateForPrint = state;
-    state = normalizeState(JSON.parse(JSON.stringify(target)));
-    initRender();
-    window.addEventListener('afterprint', () => {
-      if (prevBreedStateForPrint) {
-        state = prevBreedStateForPrint;
-        prevBreedStateForPrint = null;
-        initRender();
-      }
-    }, { once: true });
-    printMode('breed');
-  }
-
-  function deleteSavedReport(reportId) {
-    if (!confirm('ต้องการลบใบงานนี้ออกจากคลังใช่ไหม?')) return;
-    savedReports = savedReports.filter(r => r.reportId !== reportId);
-    if (state.reportId === reportId) state.reportId = null;
-    persistSavedReports();
-    renderHeader();
-  }
-
-  function clearAllSavedReports() {
-    if (savedReports.length === 0) return;
-    if (!confirm('ยืนยันล้างใบงานในคลังเครื่องทั้งหมด?')) return;
-    savedReports = [];
-    state.reportId = null;
-    persistSavedReports();
-    renderHeader();
-  }
-
-  function clearCurrentDraft() {
-    if (!confirm('ล้างข้อมูลในใบปัจจุบันเพื่อกรอกใหม่?')) return;
-    const keep = {
-      date: state.header.date, promoteFarm: state.header.promoteFarm, farm: state.header.farm,
-      promote: state.header.promote, farmerName: state.header.farmerName, cv: state.header.cv
-    };
-    state = createInitialState(keep);
-    initRender();
-    saveState('ล้างใบปัจจุบันแล้ว');
-  }
-
-  function formatNowThai() {
-    const now = new Date();
-    return `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${now.toTimeString().slice(0,8)}`;
-  }
-
-  function addLog(section, value) {
-    const now = new Date();
-    const timeStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${now.toTimeString().slice(0,8)}`;
-    state.logs.unshift({ time: timeStr, section, value: String(value) });
-    if (state.logs.length > 500) state.logs.pop();
-    renderLogs();
-  }
-
-  function sanitizeInt(val) { return String(val ?? '').replace(/[^0-9]/g, ''); }
-  function sanitizeDecimal(val) { return String(val ?? '').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); }
-
-  function renderPromoteFarmList(filterText = '') {
-    const listEl = document.getElementById('promoteFarmList');
-    const q = String(filterText || '').trim().toLowerCase();
-    comboFiltered = q ? PROMOTE_FARM_LIST.filter(item => item.toLowerCase().includes(q)) : [...PROMOTE_FARM_LIST];
-    const currentVal = state.header.promoteFarm || '';
-    if (comboFiltered.length === 0) {
-      listEl.innerHTML = `<div class="combo-empty">ไม่พบ "${escapeHtml(filterText)}"</div>`;
-      comboActiveIdx = -1;
-      return;
-    }
-    listEl.innerHTML = comboFiltered.map((item, idx) => {
-      const cls = ['combo-item', item === currentVal ? 'selected' : '', idx === comboActiveIdx ? 'active' : ''].filter(Boolean).join(' ');
-      return `<div class="${cls}" onclick="selectPromoteFarm(${idx})">${escapeHtml(item)}</div>`;
-    }).join('');
-  }
-
-  function openPromoteFarmList(showAll = false) {
-    const val = document.getElementById('hdr_promoteFarm').value;
-    comboActiveIdx = -1;
-    renderPromoteFarmList(showAll ? '' : val);
-    document.getElementById('promoteFarmList').classList.add('open');
-  }
-
-  function closePromoteFarmList() {
-    document.getElementById('promoteFarmList').classList.remove('open');
-    comboActiveIdx = -1;
-  }
-
-  function togglePromoteFarmList() {
-    const listEl = document.getElementById('promoteFarmList');
-    if (listEl.classList.contains('open')) closePromoteFarmList();
-    else { openPromoteFarmList(true); document.getElementById('hdr_promoteFarm').focus(); }
-  }
-
-  function updateClearPFButton() {
-    const val = document.getElementById('hdr_promoteFarm').value;
-    document.getElementById('btnClearPF').classList.toggle('visible', val.length > 0);
-  }
-
-  function onPromoteFarmInput(val) {
-    applyPromoteFarmToHeader(val);
-    updateClearPFButton();
-    comboActiveIdx = -1;
-    renderPromoteFarmList(val);
-    document.getElementById('promoteFarmList').classList.add('open');
-    saveState();
-  }
-
-  function selectPromoteFarm(idx) {
-    const val = comboFiltered[idx];
-    if (val === undefined) return;
-    document.getElementById('hdr_promoteFarm').value = val;
-    applyPromoteFarmToHeader(val);
-    updateClearPFButton();
-    closePromoteFarmList();
-    saveState();
-  }
-
-  function clearPromoteFarm() {
-    const inp = document.getElementById('hdr_promoteFarm');
-    inp.value = '';
-    applyPromoteFarmToHeader('');
-    updateClearPFButton();
-    openPromoteFarmList(true);
-    inp.focus();
-    saveState();
-  }
-
-  function onPromoteFarmKey(e) {
-    const listEl = document.getElementById('promoteFarmList');
-    if (!listEl.classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) openPromoteFarmList(false);
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (comboFiltered.length > 0) {
-        comboActiveIdx = (comboActiveIdx + 1) % comboFiltered.length;
-        renderPromoteFarmList(document.getElementById('hdr_promoteFarm').value);
-        listEl.children[comboActiveIdx]?.scrollIntoView({ block: 'nearest' });
-      }
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (comboFiltered.length > 0) {
-        comboActiveIdx = comboActiveIdx <= 0 ? comboFiltered.length - 1 : comboActiveIdx - 1;
-        renderPromoteFarmList(document.getElementById('hdr_promoteFarm').value);
-        listEl.children[comboActiveIdx]?.scrollIntoView({ block: 'nearest' });
-      }
-    } else if (e.key === 'Enter') {
-      if (listEl.classList.contains('open') && comboActiveIdx >= 0 && comboFiltered[comboActiveIdx]) {
-        e.preventDefault(); selectPromoteFarm(comboActiveIdx);
-      } else closePromoteFarmList();
-    } else if (e.key === 'Escape') closePromoteFarmList();
-  }
-
-  document.addEventListener('click', function (e) {
-    const combo = document.getElementById('promoteFarmCombo');
-    if (combo && !combo.contains(e.target)) closePromoteFarmList();
-    const fCombo = document.getElementById('fatPromoteFarmCombo');
-    if (fCombo && !fCombo.contains(e.target) && typeof fatClosePFList === 'function') fatClosePFList();
-  });
-
-  function renderHeader() {
-    document.getElementById('hdr_date').value = state.header.date || '';
-    document.getElementById('hdr_promoteFarm').value = getPromoteFarmDisplay(state.header);
-    updateClearPFButton();
-    document.getElementById('hdr_farmerName').value = state.header.farmerName || '';
-    document.getElementById('hdr_cv').value = state.header.cv || '';
-    document.getElementById('hdr_barnName').value = state.header.barnName || '';
-    document.getElementById('hdr_typeF').checked = !!state.header.typeF;
-    document.getElementById('hdr_typeM').checked = !!state.header.typeM;
-    document.getElementById('hdr_typeRI').checked = !!state.header.typeRI;
-    document.getElementById('pigNote').value = state.pigNote || '';
-    document.getElementById('feedNote').value = state.feedNote || '';
-    document.getElementById('gsheetUrlInput').value = getGSheetUrl();
-    document.getElementById('editingBadge').textContent = state.reportId ? `✏️ แก้ไขใบ: ${state.reportId}` : '🆕 ใบงานใหม่';
-    syncFarmModeFields('breed');
-  }
-
-  function renderPigTable() {
-    const tbody = document.getElementById('pigTbody');
-    tbody.innerHTML = '';
-    DEFAULT_PIG_ROWS.forEach(row => {
-      const tr = document.createElement('tr');
-      if (row.isSum) {
-        tr.className = 'sum-row';
-        const sumGroupData = state.pigData[row.isSum] || { pigpro: '', cause: '' };
-        tr.innerHTML = `
-          <td class="left col-name">${row.label}</td>
-          <td class="col-num" data-label="รวม PigPro">
-            <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input" id="pig_sum_in_${row.isSum}_pigpro" data-prev="${escapeHtml(sumGroupData.pigpro)}" value="${escapeHtml(sumGroupData.pigpro)}"
-              oninput="onPigSumLiveInput('${row.isSum}','pigpro',this)"
-              onchange="onPigSumCommit('${row.isSum}','pigpro',this,'${row.label} (PigPro)')" />
-          </td>
-          <td class="col-num" data-label="รวมนับได้" id="pig_sum_cnt_${row.isSum}"></td>
-          <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
-          <td class="col-cause" data-label="สาเหตุ">
-            <input type="text" class="cell-input doc-input" value="${escapeHtml(sumGroupData.cause || '')}" placeholder="สาเหตุ ${row.label}"
-              onchange="onPigSumText('${row.isSum}','cause',this.value)" />
-          </td>
-        `;
-      } else {
-        const d = state.pigData[row.key] || { counted: '' };
-        const displayLabel = row.logLabel || row.label || row.key;
-        const isPigletSync = ['pigletA','pigletB','pigletC','pigletD'].includes(row.key);
-        const isSowSync = row.key === 'sowFarrow';
-        const syncClass = isPigletSync ? 'synced-piglet' : (isSowSync ? 'synced-sow' : '');
-        tr.className = 'sub-row-mobile';
-        tr.innerHTML = `
-          <td class="left col-name">${row.label}</td>
-          <td class="col-empty-mobile" style="display:none;"></td>
-          <td class="col-num" data-label="ตรวจนับได้" style="grid-column: 1 / -1;">
-            <input type="text" inputmode="numeric" pattern="[0-9]*" class="cell-input ${syncClass}" id="pig_in_${row.key}_counted" data-prev="${escapeHtml(d.counted)}" value="${escapeHtml(d.counted)}"
-              oninput="onPigLiveInput('${row.key}','counted',this)"
-              onchange="onPigCommit('${row.key}','counted',this,'${displayLabel} (นับได้)')" />
-          </td>
-          <td class="col-empty-mobile" style="display:none;"></td>
-          <td class="col-empty-mobile" style="display:none;"></td>
-        `;
-      }
-      tbody.appendChild(tr);
-    });
-    recalcPigDiffAndSums();
-  }
-
-  function recalcPigDiffAndSums() {
-    DEFAULT_PIG_ROWS.forEach(row => {
-      if (row.isSum) {
-        const groupKey = row.isSum;
-        const groupRows = DEFAULT_PIG_ROWS.filter(r => r.group === groupKey);
-        let sumCnt = 0, hasCnt = false;
-        groupRows.forEach(gr => {
-          const d = state.pigData[gr.key] || {};
-          if (d.counted !== '') { sumCnt += Number(d.counted) || 0; hasCnt = true; }
-        });
-        document.getElementById(`pig_sum_cnt_${groupKey}`).textContent = hasCnt ? sumCnt : '';
-
-        const sumGroupObj = state.pigData[groupKey] || {};
-        let sumPro = sumGroupObj.pigpro !== '' ? Number(sumGroupObj.pigpro) : '';
-        const hasPro = sumPro !== '';
-        const diff = (hasPro || hasCnt) ? ((Number(sumPro) || 0) - sumCnt) : '';
-        const diffEl = document.getElementById(`pig_sum_diff_${groupKey}`);
-        diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
-        diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
-      }
-    });
-  }
-
-  function renderFeedTable() {
-    const tbody = document.getElementById('feedTbody');
-    tbody.innerHTML = '';
-    state.feedData.forEach((f, idx) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="col-name" style="font-weight:700;">
-          <span class="no-print" style="font-size:0.78rem;color:#64748b;margin-right:6px;">รายการอาหาร #${idx+1} เบอร์:</span>
-          <input type="text" class="cell-input" style="width:90px;display:inline-block;" value="${escapeHtml(f.code || '')}" placeholder="เบอร์" onchange="onFeedText(${idx},'code',this.value)" />
-        </td>
-        <td class="col-num" data-label="รายงาน">
-          <input type="text" inputmode="decimal" class="cell-input" id="feed_in_${idx}_report" data-prev="${escapeHtml(f.report || '')}" value="${escapeHtml(f.report || '')}"
-            oninput="onFeedLiveInput(${idx},'report',this)" onchange="onFeedCommit(${idx},'report',this)" />
-        </td>
-        <td class="col-num" data-label="นับได้">
-          <input type="text" inputmode="decimal" class="cell-input" id="feed_in_${idx}_counted" data-prev="${escapeHtml(f.counted || '')}" value="${escapeHtml(f.counted || '')}"
-            oninput="onFeedLiveInput(${idx},'counted',this)" onchange="onFeedCommit(${idx},'counted',this)" />
-        </td>
-        <td class="diff-cell col-diff" data-label="ผลต่าง" id="feed_diff_${idx}"></td>
-        <td class="col-num" data-label="รับเข้า">
-          <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeIn || '')}" placeholder="รับเข้า" onchange="onFeedCauseCommit(${idx},'causeIn',this.value)" />
-        </td>
-        <td class="col-num" data-label="ใช้ไป">
-          <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeOut || '')}" placeholder="ใช้ไป" onchange="onFeedCauseCommit(${idx},'causeOut',this.value)" />
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-    recalcFeedDiffs();
-  }
-
-  function recalcFeedDiffs() {
-    state.feedData.forEach((f, idx) => {
-      const rep = f.report === '' ? null : Number(f.report);
-      const cnt = f.counted === '' ? null : Number(f.counted);
-      const diff = (rep !== null || cnt !== null) ? Math.round(((rep || 0) - (cnt || 0)) * 10000) / 10000 : '';
-      const diffEl = document.getElementById(`feed_diff_${idx}`);
-      if (diffEl) {
-        diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
-        diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
-      }
-    });
-  }
-
-  function renderMobilePenList() {
-    const wrap = document.getElementById('mobilePenContainer');
-    if (currentPenCol === 'ALL') {
-      wrap.style.display = 'none';
-      document.getElementById('fullPenTableWrap').style.display = 'block';
-      return;
-    }
-    wrap.style.display = 'block';
-    document.getElementById('fullPenTableWrap').style.display = 'none';
-    wrap.innerHTML = '';
-
-    const allBar = document.createElement('div');
-    allBar.className = 'sow-all-mobile-bar';
-    allBar.innerHTML = `
-      <label class="sow-check-label" id="msow_all_lbl" style="padding:6px 10px;">
-        <input type="checkbox" id="msow_all_chk" onchange="toggleAllSows('${currentPenCol}', this.checked)" />
-        เลือกแม่ทั้งหมด แถว ${currentPenCol} (${PEN_COUNT} คอก)
-      </label>
-      <span id="msow_all_count" style="font-size:0.82rem;color:#9d174d;font-weight:700;">0 / ${PEN_COUNT} ตัว</span>
-    `;
-    wrap.appendChild(allBar);
-
-    for (let i = 0; i < PEN_COUNT; i++) {
-      const val = state.grid[currentPenCol][i];
-      const hasSow = !!(state.sows && state.sows[currentPenCol] && state.sows[currentPenCol][i]);
-      const div = document.createElement('div');
-      div.className = 'mobile-pen-item';
-      div.innerHTML = `
-        <div class="mobile-pen-no">${currentPenCol}${i + 1}</div>
-        <label class="sow-check-label ${hasSow ? 'checked' : ''}" id="msow_lbl_${currentPenCol}_${i}">
-          <input type="checkbox" id="msow_${currentPenCol}_${i}" ${hasSow ? 'checked' : ''} onchange="onSowToggle('${currentPenCol}',${i},this.checked)" />
-          แม่
-        </label>
-        <input type="text" inputmode="numeric" pattern="[0-9]*" class="mobile-pen-input" id="mpen_${currentPenCol}_${i}" data-prev="${val}" value="${val}" placeholder="จำนวนลูก"
-          oninput="onPenLiveInput('${currentPenCol}',${i},this)" onchange="onPenCommit('${currentPenCol}',${i},this)" onkeydown="onPenEnter(event,'${currentPenCol}',${i},'mpen')" />
-      `;
-      wrap.appendChild(div);
-    }
-    syncAllSowHeaderState();
-  }
-
-  function renderFullPenTable() {
-    const tbody = document.getElementById('penGridBody');
-    tbody.innerHTML = '';
-    const cols = ['A', 'B', 'C', 'D'];
-    for (let i = 0; i < PEN_COUNT; i++) {
-      const tr = document.createElement('tr');
-      cols.forEach(c => {
-        const val = state.grid[c][i];
-        const hasSow = !!(state.sows && state.sows[c] && state.sows[c][i]);
-        tr.innerHTML += `
-          <td class="pen-no">${i + 1}</td>
-          <td class="sow-cell ${hasSow ? 'checked' : ''}" id="fsow_cell_${c}_${i}">
-            <input type="checkbox" class="sow-chk" id="fsow_${c}_${i}" ${hasSow ? 'checked' : ''} onchange="onSowToggle('${c}',${i},this.checked)" />
-          </td>
-          <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="pen-input" id="fpen_${c}_${i}" data-prev="${val}" value="${val}"
-            oninput="onPenLiveInput('${c}',${i},this)" onchange="onPenCommit('${c}',${i},this)" onkeydown="onPenEnter(event,'${c}',${i},'fpen')" /></td>
-        `;
-      });
-      tbody.appendChild(tr);
-    }
-  }
-
-  function syncAllSowHeaderState() {
-    ['A','B','C','D'].forEach(c => {
-      let sTotal = 0;
-      for (let i = 0; i < PEN_COUNT; i++) { if (state.sows && state.sows[c] && state.sows[c][i]) sTotal += 1; }
-      const fAll = document.getElementById('fsow_all_' + c);
-      if (fAll) { fAll.checked = sTotal === PEN_COUNT; fAll.indeterminate = sTotal > 0 && sTotal < PEN_COUNT; }
-      if (c === currentPenCol) {
-        const mAll = document.getElementById('msow_all_chk');
-        const mLbl = document.getElementById('msow_all_lbl');
-        const mCnt = document.getElementById('msow_all_count');
-        if (mAll) { mAll.checked = sTotal === PEN_COUNT; mAll.indeterminate = sTotal > 0 && sTotal < PEN_COUNT; }
-        if (mLbl) mLbl.classList.toggle('checked', sTotal === PEN_COUNT);
-        if (mCnt) mCnt.textContent = `${sTotal} / ${PEN_COUNT} ตัว`;
-      }
-    });
-  }
-
-  function toggleAllSows(col, checked) {
-    if (!state.sows) state.sows = { A: Array(PEN_COUNT).fill(false), B: Array(PEN_COUNT).fill(false), C: Array(PEN_COUNT).fill(false), D: Array(PEN_COUNT).fill(false) };
-    const val = !!checked;
-    for (let i = 0; i < PEN_COUNT; i++) {
-      state.sows[col][i] = val;
-      const mChk = document.getElementById(`msow_${col}_${i}`);
-      const mLbl = document.getElementById(`msow_lbl_${col}_${i}`);
-      const fChk = document.getElementById(`fsow_${col}_${i}`);
-      const fCell = document.getElementById(`fsow_cell_${col}_${i}`);
-      if (mChk) mChk.checked = val;
-      if (mLbl) mLbl.classList.toggle('checked', val);
-      if (fChk) fChk.checked = val;
-      if (fCell) fCell.classList.toggle('checked', val);
-    }
-    updatePenSums({ sowTouched: true });
-    addLog(`คอกแถว ${col} (แม่ทั้งหมด)`, val ? `ติ๊กทั้งหมด (${PEN_COUNT})` : 'ยกเลิกทั้งหมด (0)');
-    saveState();
-  }
-
-  function updatePenSums(opts = {}) {
-    const { sowTouched = false, touchedCol = null } = opts;
-    if (!state.sows) state.sows = { A: Array(PEN_COUNT).fill(false), B: Array(PEN_COUNT).fill(false), C: Array(PEN_COUNT).fill(false), D: Array(PEN_COUNT).fill(false) };
-    let totalAllSows = 0, totalAllPiglets = 0;
-
-    ['A','B','C','D'].forEach(c => {
-      let pTotal = 0, sTotal = 0, hasAnyPiglet = false;
-      for (let i = 0; i < PEN_COUNT; i++) {
-        if (state.grid[c][i] !== '') { pTotal += Number(state.grid[c][i]) || 0; hasAnyPiglet = true; }
-        if (state.sows[c][i]) sTotal += 1;
-      }
-      totalAllPiglets += pTotal; totalAllSows += sTotal;
-      document.getElementById('sumPen' + c).textContent = pTotal;
-      document.getElementById('sumSow' + c).textContent = sTotal;
-      document.getElementById('badgeSum' + c).textContent = `แม่ ${sTotal} | ลูก ${pTotal}`;
-
-      const rowKey = PIGLET_SYNC_MAP[c];
-      if (rowKey && state.pigData[rowKey] && (hasAnyPiglet || touchedCol === c)) {
-        const newPigletVal = hasAnyPiglet ? String(pTotal) : '';
-        state.pigData[rowKey].counted = newPigletVal;
-        const inp = document.getElementById(`pig_in_${rowKey}_counted`);
-        if (inp) { inp.value = newPigletVal; inp.dataset.prev = newPigletVal; }
-      }
-    });
-
-    document.getElementById('totalAllSows').textContent = totalAllSows;
-    document.getElementById('totalAllPiglets').textContent = totalAllPiglets;
-
-    if (state.pigData['sowFarrow'] && (totalAllSows > 0 || sowTouched)) {
-      const sowVal = totalAllSows > 0 ? String(totalAllSows) : '';
-      state.pigData['sowFarrow'].counted = sowVal;
-      const sowInp = document.getElementById('pig_in_sowFarrow_counted');
-      if (sowInp) { sowInp.value = sowVal; sowInp.dataset.prev = sowVal; }
-    }
-
-    syncAllSowHeaderState();
-    recalcPigDiffAndSums();
-  }
-
-  function renderSignCardsInto(containerEl, modeName, signaturesObj) {
-    if (!containerEl) return;
-    containerEl.innerHTML = '';
-    const sigs = normalizeSignaturesObj(signaturesObj);
-
-    SIGN_ROLES.forEach(r => {
-      const item = sigs[r.key] || { img: '', name: '', date: '' };
-      const isSigned = !!item.img;
-      const defaultDt = (modeName === 'fat' ? fatState.header.date : state.header.date) || new Date().toISOString().slice(0, 10);
-      const dateVal = item.date || defaultDt;
-
-      const card = document.createElement('div');
-      card.className = 'sign-card' + (isSigned ? ' signed' : '');
-      card.innerHTML = `
-        <div class="sign-card-head">
-          <span>${escapeHtml(r.label)}</span>
-          <span class="sign-role-badge">${isSigned ? '✅ เซ็นแล้ว' : '⏳ รอลงนาม'}</span>
-        </div>
-        <div class="sign-preview-box" onclick="openSignPad('${modeName}', '${r.key}')" title="คลิกเพื่อเซ็นชื่อ">
-          ${isSigned ? `<img src="${item.img}" alt="${escapeHtml(r.label)}" />` : `<span class="sign-preview-empty">แตะเพื่อเซ็นลายเซ็น ${escapeHtml(r.label)}</span>`}
-        </div>
-        <div class="field" style="margin-top:2px;">
-          <input type="text" class="cell-input text-left" style="font-size:0.82rem;padding:5px 8px;" placeholder="ชื่อ - นามสกุล ผู้ลงนาม" value="${escapeHtml(item.name || '')}" onchange="updateSignMeta('${modeName}', '${r.key}', 'name', this.value)" />
-        </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <input type="date" class="cell-input" style="font-size:0.8rem;padding:4px;" value="${escapeHtml(dateVal)}" onchange="updateSignMeta('${modeName}', '${r.key}', 'date', this.value)" />
-          <button type="button" class="btn" style="background:#2563eb;color:#fff;padding:6px 10px;" onclick="openSignPad('${modeName}', '${r.key}')">✍️ เซ็น</button>
-          <label class="btn" style="background:#0369a1;color:#fff;padding:6px 10px;cursor:pointer;">📁 รูป<input type="file" accept="image/*" style="display:none;" onchange="uploadSignImage('${modeName}', '${r.key}', this)" /></label>
-          ${isSigned ? `<button type="button" class="btn" style="background:#fee2e2;color:#b91c1c;padding:6px 8px;" onclick="clearSignature('${modeName}', '${r.key}')">🗑️</button>` : ''}
-        </div>
-      `;
-      containerEl.appendChild(card);
-    });
-  }
-
-  function renderBreedSignGrid() {
-    const grid = document.getElementById('breedSignGrid');
-    if (!grid) return;
-    renderSignCardsInto(grid, 'breed', state.signatures);
-    renderBreedPrintSignBox();
-  }
-
-  function renderBreedPrintSheet() {
-    const el = document.getElementById('breedPrintSheet');
-    if (!el) return;
-    const h = state.header || {};
-    const pd = state.pigData || {};
-    const pf = getPromoteFarmDisplay(h);
-    const isFarm = isFarmSelected(pf);
-    const types = [h.typeF ? 'เล้าคลอด (F)' : '', h.typeM ? 'เล้าพักผสม (M)' : '', h.typeRI ? 'เล้าเตรียมทดแทน (R/I)' : ''].filter(Boolean).join(' / ');
-    const nv = v => (v === '' || v === undefined || v === null) ? '' : Number(v);
-    const fd = d => d === '' ? '' : (d > 0 ? '+' + d : d);
-    const calc = (a, b) => (a === '' && b === '') ? '' : ((Number(a) || 0) - (Number(b) || 0));
-
-    const spec = [
-      { key: 'pigletA', label: 'ลูกสุกร แถว A', c: 'คงที่', d: 'รับจากเล้าคลอด' },
-      { key: 'pigletB', label: 'ลูกสุกร แถว B', c: 'คงที่', d: 'รับจากเล้าคลอด' },
-      { key: 'pigletC', label: 'ลูกสุกร แถว C', c: 'ตาย', d: 'โอนไปขาย' },
-      { key: 'pigletD', label: 'ลูกสุกร แถว D', c: 'รับยก', d: 'โอนออก/ย้าย' },
-      { sum: 'piglet', keys: ['pigletA','pigletB','pigletC','pigletD'], label: 'รวมลูกสุกร' },
-      { key: 'boar', label: 'พ่อพันธุ์', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
-      { label: '', c: 'โอนออก', d: 'โอนไปขาย' },
-      { label: '', c: 'คัดทิ้ง', d: 'โอนออก/ย้าย' },
-      { label: '', c: 'ตาย', d: 'ใบอนุมัติฯ' },
-      { key: 'sow1', label: 'แม่ซองยืน แถว 1', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
-      { key: 'sow2', label: 'แม่ซองยืน แถว 2', c: 'โอนออก', d: 'โอนไปขาย' },
-      { key: 'sow3', label: 'แม่ซองยืน แถว 3', c: 'คัดทิ้ง', d: 'โอนออก/ย้าย' },
-      { key: 'sow4', label: 'แม่ซองยืน แถว 4', c: 'ตาย', d: 'ใบอนุมัติฯ' },
-      { key: 'sowFarrow', label: 'แม่ซองคลอด', c: '', d: '' },
-      { sum: 'sow', keys: ['sow1','sow2','sow3','sow4','sowFarrow'], label: 'รวมแม่พันธุ์' }
-    ];
-
-    let leftRows = '';
-    spec.forEach(r => {
-      if (r.sum) {
-        const g = pd[r.sum] || {};
-        let tot = 0, has = false;
-        r.keys.forEach(k => { const v = (pd[k] || {}).counted; if (v !== '' && v !== undefined) { tot += Number(v) || 0; has = true; } });
-        const pro = nv(g.pigpro), cnt = has ? tot : '';
-        leftRows += `<tr class="sumrow"><td class="l">${escapeHtml(r.label)}</td><td class="num">${pro}</td><td class="num">${cnt}</td><td class="num">${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
-      } else {
-        const d = r.key ? (pd[r.key] || {}) : {};
-        const pro = nv(d.pigpro), cnt = nv(d.counted);
-        const showDiff = (pro !== '' && cnt !== '') ? fd(calc(pro, cnt)) : '';
-        leftRows += `<tr><td class="l">${escapeHtml(r.label)}</td><td class="num">${pro}</td><td class="num">${cnt}</td><td class="num">${showDiff}</td><td class="small">${escapeHtml(r.c || '')}</td><td></td><td class="l small">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
-      }
-    });
-
-    const COLG = '<colgroup><col style="width:19%"><col style="width:10%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup>';
-    const FEED_ITEMS = ['', 'ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า'];
-    let feedRows = '';
-    (state.feedData || []).forEach((f, i) => {
-      const rp = nv(f.report), ct = nv(f.counted);
-      feedRows += `<tr><td class="num">${escapeHtml(f.code || '')}</td><td class="num">${rp}</td><td class="num">${ct}</td><td class="num">${fd(calc(rp, ct))}</td><td>${escapeHtml(f.causeIn || '')}</td><td>${escapeHtml(f.causeOut || '')}</td><td class="l small">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
-    });
-
-    const pigLines = [];
-    [['piglet', 'ลูกสุกร'], ['boar', 'พ่อพันธุ์'], ['sow', 'แม่พันธุ์']].forEach(([k, name]) => {
-      const t = ((pd[k] || {}).cause || '').trim();
-      if (t) pigLines.push(`สาเหตุผลต่าง${name}: ${t}`);
-    });
-    if ((state.pigNote || '').trim()) pigLines.push(state.pigNote.trim());
-    const feedLines = [];
-    if ((state.feedNote || '').trim()) feedLines.push(state.feedNote.trim());
-    const mkLines = (arr, min) => {
-      const n = Math.max(min, arr.length);
-      let o = '';
-      for (let i = 0; i < n; i++) o += `<div class="ln">${escapeHtml(arr[i] || '')}</div>`;
-      return o;
-    };
-
-    const cols = ['A', 'B', 'C', 'D'];
-    let penRows = '';
-    const tot = { A: [0, 0], B: [0, 0], C: [0, 0], D: [0, 0] };
-    for (let i = 0; i < PEN_COUNT; i++) {
-      let tr = '<tr>';
-      cols.forEach(c => {
-        const sow = !!(state.sows && state.sows[c] && state.sows[c][i]);
-        const v = state.grid[c][i];
-        if (sow) tot[c][0] += 1;
-        tot[c][1] += Number(v) || 0;
-        tr += `<td class="${sow ? 'sow-on' : ''}" style="font-size:9.5px;">${i + 1}</td><td class="num">${escapeHtml(v)}</td>`;
-      });
-      penRows += tr + '</tr>';
-    }
-    let totRow = '<tr>';
-    cols.forEach(c => { totRow += `<td class="tot">รวม<br><span style="font-size:6px;">แม่ ${tot[c][0]}</span></td><td class="tot">${tot[c][1]}</td>`; });
-    totRow += '</tr>';
-
-    el.innerHTML = `
-      <div class="bp-head">
-        <span class="co">บริษัท ซีพีเอฟ (ประเทศไทย) จำกัด (มหาชน)</span>
-        <span><b>วันที่:</b> ${escapeHtml(formatDateSlash(h.date))}</span>
-      </div>
-      <div class="bp-sub">รายงานการตรวจนับสินค้าระหว่างผลิตสุกรพันธุ์</div>
-      <div class="bp-meta">
-        <span><b>เล้าที่:</b> ${escapeHtml(h.barnName || '')}</span>
-        <span><b>ประเภท:</b> ${escapeHtml(types)}</span>
-        <span><b>โครงการ/ฟาร์ม:</b> ${escapeHtml(pf)}</span>
-        ${isFarm ? '' : `<span><b>เกษตรกร:</b> ${escapeHtml(h.farmerName || '')}</span><span><b>C.V.:</b> ${escapeHtml(h.cv || '')}</span>`}
-      </div>
-      <div class="bp-cols">
-        <div class="bp-colL">
-          <div class="bp-fill g3">
-            <table class="bp">
-              ${COLG}
-              <thead>
-                <tr><th>ชนิด</th><th>รายงาน<br>PigPro</th><th>ตรวจ<br>นับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อ<br>เอกสาร</th><th>เลขที่<br>เอกสาร</th><th>วันที่</th></tr>
-              </thead>
-              <tbody>${leftRows}</tbody>
-            </table>
-          </div>
-          <div class="bp-sec">หมายเหตุ / ระบุสาเหตุผลต่าง (สุกร)</div>
-          <div class="bp-lines">${mkLines(pigLines, 5)}</div>
-
-          <div class="bp-fill g1">
-            <table class="bp">
-              ${COLG}
-              <thead>
-                <tr><th colspan="4">การตรวจนับอาหารคงเหลือ</th><th colspan="2">สาเหตุผลต่าง</th><th colspan="4"></th></tr>
-                <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th><th>รับเข้า</th><th>ใช้ไป</th><th>รายการ</th><th>ชื่อ<br>เอกสาร</th><th>เลขที่<br>เอกสาร</th><th>วันที่</th></tr>
-              </thead>
-              <tbody>${feedRows}</tbody>
-            </table>
-          </div>
-          <div class="bp-sec">หมายเหตุ (อาหาร)</div>
-          <div class="bp-lines">${mkLines(feedLines, 5)}</div>
-        </div>
-
-        <div class="bp-colR">
-          <div class="bp-legend"><i></i>เลขคอกที่ไฮไลท์สีเทา = มีแม่พันธุ์ในคอก (ไม่ไฮไลท์ = ไม่มีแม่)</div>
-          <div class="bp-fill gr">
-            <table class="bp">
-              <thead>
-                <tr><th colspan="8">แม่พันธุ์เข้าเล้าทดแทน / ลูกเล้าคลอด</th></tr>
-                <tr><th colspan="2">A</th><th colspan="2">B</th><th colspan="2">C</th><th colspan="2">D</th></tr>
-                <tr><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th></tr>
-              </thead>
-              <tbody>${penRows}</tbody>
-              <tfoot>${totRow}</tfoot>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="bp-bottom">${buildPrintSignTableHtml(state.signatures, h.date)}</div>
-    `;
-  }
-
-  function renderBreedPrintSignBox() {
-    const wrap = document.getElementById('breedPrintSignWrap');
-    if (!wrap) return;
-    wrap.innerHTML = buildPrintSignTableHtml(state.signatures, state.header.date);
-  }
-
-  function renderSavedReports() {
-    document.getElementById('savedCountBadge').textContent = savedReports.length;
-    document.getElementById('savedListCount').textContent = savedReports.length;
-    const list = document.getElementById('savedReportsList');
-    list.innerHTML = '';
-
-    if (savedReports.length === 0) {
-      list.innerHTML = '<div style="text-align:center;color:#64748b;padding:16px;background:#f8fafc;border-radius:8px;">ยังไม่มีใบงานในคลัง</div>';
-      updateNetworkUI();
-      return;
-    }
-
-    savedReports.forEach(r => {
-      const pigletSum = ['pigletA','pigletB','pigletC','pigletD'].reduce((a,k) => a + (Number(r.pigData[k]?.counted)||0), 0);
-      const boarSum = ['boar','boar2','boar3','boar4'].reduce((a,k) => a + (Number(r.pigData[k]?.counted)||0), 0);
-      const sowSum = ['sow1','sow2','sow3','sow4','sowFarrow'].reduce((a,k) => a + (Number(r.pigData[k]?.counted)||0), 0);
-      const isEditing = state.reportId === r.reportId;
-      const pfName = getPromoteFarmDisplay(r.header);
-      const statusBadge = r.syncedToSheet
-        ? `<span class="badge-synced">✅ ส่ง Google Sheet แล้ว (${escapeHtml(r.sheetName || '')})</span>`
-        : `<span class="badge-pending">⏳ ยังไม่ได้ส่งเข้า Google Sheet</span>`;
-
-      const div = document.createElement('div');
-      div.className = 'saved-card-item' + (isEditing ? ' editing' : '');
-      div.innerHTML = `
-        <div>
-          <div style="font-weight:700;font-size:0.95rem;">🏠 ${escapeHtml(r.header.barnName || 'ไม่ระบุเล้า')} <span style="font-size:0.75rem;color:#64748b;">(${pfName ? escapeHtml(pfName) + ' · ' : ''}${r.header.date})</span></div>
-          <div style="font-size:0.8rem;color:#475569;">ลูกสุกร: <b>${pigletSum}</b> | พ่อพันธุ์: <b>${boarSum}</b> | แม่พันธุ์: <b>${sowSum}</b> | บันทึก: ${r.savedAt || '-'}</div>
-          ${statusBadge}
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${!r.syncedToSheet ? `<button class="btn" style="background:#16a34a;color:#fff;" onclick="retrySyncReport('${r.reportId}')">☁️ ส่งเข้า Sheet</button>` : ''}
-          <button class="btn" style="background:#475569;color:#fff;" onclick="printSavedReport('${r.reportId}')">🖨️ พิมพ์</button>
-          <button class="btn" style="background:#2563eb;color:#fff;" onclick="loadReportForEdit('${r.reportId}')">📂 เปิด/แก้ไข</button>
-          <button class="btn" style="background:#fee2e2;color:#b91c1c;" onclick="deleteSavedReport('${r.reportId}')">🗑️</button>
-        </div>
-      `;
-      list.appendChild(div);
-    });
-    updateNetworkUI();
-  }
-
-  function renderLogs() {
-    document.getElementById('logCountBadge').textContent = state.logs.length;
-    const tbody = document.getElementById('logTbody');
-    tbody.innerHTML = '';
-    if (state.logs.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:20px;">ยังไม่มีประวัติการคีย์ในใบนี้</td></tr>';
-      return;
-    }
-    state.logs.forEach(l => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="white-space:nowrap;color:#64748b;">${l.time}</td>
-        <td><strong>${escapeHtml(l.section)}</strong></td>
-        <td style="font-weight:700;color:var(--primary);">${escapeHtml(l.value)}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function switchPenView(col, btn) {
-    currentPenCol = col;
-    document.querySelectorAll('#tabPens .pen-row-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderMobilePenList();
-  }
-
-  function onPigLiveInput(rowKey, field, el) {
-    const clean = sanitizeInt(el.value);
-    if (el.value !== clean) el.value = clean;
-    state.pigData[rowKey][field] = clean;
-    recalcPigDiffAndSums();
-  }
-
-  function onPigSumLiveInput(groupKey, field, el) {
-    const clean = sanitizeInt(el.value);
-    if (el.value !== clean) el.value = clean;
-    if (!state.pigData[groupKey]) state.pigData[groupKey] = {};
-    state.pigData[groupKey][field] = clean;
-    recalcPigDiffAndSums();
-  }
-
-  function onPigSumCommit(groupKey, field, el, label) {
-    if (!state.pigData[groupKey]) state.pigData[groupKey] = {};
-    state.pigData[groupKey][field] = el.value;
-    if (el.dataset.prev !== el.value && el.value !== '') addLog(label, el.value);
-    el.dataset.prev = el.value;
-    saveState();
-  }
-
-  function onPigSumText(groupKey, field, val) {
-    if (!state.pigData[groupKey]) state.pigData[groupKey] = {};
-    state.pigData[groupKey][field] = val;
-    saveState();
-  }
-
-  function onPigCommit(rowKey, field, el, label) {
-    if (el.dataset.prev !== el.value && el.value !== '') addLog(label, el.value);
-    el.dataset.prev = el.value;
-    saveState();
-  }
-
-  function onFeedLiveInput(idx, field, el) {
-    const clean = sanitizeDecimal(el.value);
-    if (el.value !== clean) el.value = clean;
-    state.feedData[idx][field] = clean;
-    recalcFeedDiffs();
-  }
-  function onFeedCommit(idx, field, el) {
-    if (el.dataset.prev !== el.value && el.value !== '') {
-      const code = state.feedData[idx].code || `แถว ${idx+1}`;
-      addLog(`อาหาร เบอร์ ${code} (${field === 'report' ? 'รายงาน' : 'นับได้'})`, el.value);
-    }
-    el.dataset.prev = el.value;
-    saveState();
-  }
-  function onFeedText(idx, field, val) { state.feedData[idx][field] = val; saveState(); }
-  function onFeedCauseCommit(idx, field, val) {
-    state.feedData[idx][field] = val;
-    if (val.trim() !== '') {
-      const code = state.feedData[idx].code || `แถว ${idx+1}`;
-      addLog(`อาหาร เบอร์ ${code} (${field === 'causeIn' ? 'รับเข้า' : 'ใช้ไป'})`, val);
-    }
-    saveState();
-  }
-
-  function onSowToggle(col, idx, checked) {
-    if (!state.sows) state.sows = { A: Array(PEN_COUNT).fill(false), B: Array(PEN_COUNT).fill(false), C: Array(PEN_COUNT).fill(false), D: Array(PEN_COUNT).fill(false) };
-    state.sows[col][idx] = !!checked;
-    const mChk = document.getElementById(`msow_${col}_${idx}`);
-    const mLbl = document.getElementById(`msow_lbl_${col}_${idx}`);
-    const fChk = document.getElementById(`fsow_${col}_${idx}`);
-    const fCell = document.getElementById(`fsow_cell_${col}_${idx}`);
-    if (mChk) mChk.checked = !!checked;
-    if (mLbl) mLbl.classList.toggle('checked', !!checked);
-    if (fChk) fChk.checked = !!checked;
-    if (fCell) fCell.classList.toggle('checked', !!checked);
-    updatePenSums({ sowTouched: true });
-    addLog(`คอก ${col}${idx + 1} (แม่)`, checked ? 'มีแม่ (1)' : 'ไม่มีแม่ (0)');
-    saveState();
-  }
-
-  function onPenLiveInput(col, idx, el) {
-    const clean = sanitizeInt(el.value);
-    if (el.value !== clean) el.value = clean;
-    state.grid[col][idx] = clean;
-    const mEl = document.getElementById(`mpen_${col}_${idx}`);
-    const fEl = document.getElementById(`fpen_${col}_${idx}`);
-    if (mEl && mEl !== el) mEl.value = clean;
-    if (fEl && fEl !== el) fEl.value = clean;
-    updatePenSums({ touchedCol: col });
-  }
-  function onPenCommit(col, idx, el) {
-    if (el.dataset.prev !== el.value && el.value !== '') addLog(`คอก ${col}${idx + 1} (ลูก)`, el.value);
-    el.dataset.prev = el.value;
-    const mEl = document.getElementById(`mpen_${col}_${idx}`);
-    const fEl = document.getElementById(`fpen_${col}_${idx}`);
-    if (mEl) mEl.dataset.prev = el.value;
-    if (fEl) fEl.dataset.prev = el.value;
-    saveState();
-  }
-  function onPenEnter(e, col, idx, prefix) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (idx < PEN_COUNT - 1) document.getElementById(`${prefix}_${col}_${idx + 1}`)?.focus();
-    }
-  }
-
-  function updateHeader(field, val) { state.header[field] = val; saveState(); }
-  function updateBarnType(field, checked) { 
-    state.header.typeF = false; state.header.typeM = false; state.header.typeRI = false;
-    state.header[field] = checked; 
-    saveState(); 
-  }
-  function updateNote(key, val) { state[key] = val; saveState(); }
-
-  function switchTab(tab, btn) {
-    document.querySelectorAll('#breedApp .nav-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('#breedApp .tab-pane').forEach(p => p.classList.remove('active'));
-    if (tab === 'pigs') document.getElementById('tabPigs').classList.add('active');
-    else if (tab === 'pens') document.getElementById('tabPens').classList.add('active');
-    else if (tab === 'feed') document.getElementById('tabFeed').classList.add('active');
-    else if (tab === 'sign') { document.getElementById('tabSign').classList.add('active'); renderBreedSignGrid(); }
-    else if (tab === 'logs') { document.getElementById('tabSaved').classList.add('active'); document.getElementById('tabLogs').classList.add('active'); }
-  }
-
-  function clearLogsOnly() {
-    if (!confirm('ล้าง Log เวลาของใบปัจจุบันใช่หรือไม่?')) return;
-    state.logs = [];
-    renderLogs();
-    saveState('ล้าง Log แล้ว');
-  }
-
-  function getAllReportsForExport() {
-    const list = [...savedReports];
-    if (hasAnyData(state)) {
-      const liveCopy = JSON.parse(JSON.stringify(state));
-      if (!liveCopy.reportId) liveCopy.reportId = makeReportId(liveCopy.header) + '-ร่าง';
-      if (!liveCopy.savedAt) liveCopy.savedAt = formatNowThai();
-      const idx = list.findIndex(r => r.reportId === liveCopy.reportId);
-      if (idx >= 0) list[idx] = liveCopy;
-      else list.unshift(liveCopy);
-    }
-    return list;
-  }
-
-  function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
-  function downloadCSV(rows, filename) {
-    const content = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click();
-    document.body.removeChild(a); URL.revokeObjectURL(url);
-  }
-
-  function exportExcelDB(type) {
-    const reports = getAllReportsForExport();
-    if (reports.length === 0) return alert('ยังไม่มีข้อมูลสำหรับส่งออกครับ');
-    const dateStamp = new Date().toISOString().slice(0, 10);
-    // ... (ระบบส่งออก CSV ของ breed เหมือนเดิม)
-  }
-
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-
-  function initRender() {
-    renderHeader();
-    renderPigTable();
-    renderFeedTable();
-    renderFullPenTable();
-    renderMobilePenList();
-    updatePenSums();
-    renderBreedSignGrid();
-    renderSavedReports();
-    renderLogs();
-    updateNetworkUI();
-    updateAuthUI();
-  }
+  function hasAnyData(s) { return s.header.barnName.trim() !== '' || Object.values(s.pigData).some(p => p.pigpro !== '' || p.counted !== ''); }
 
   /* =====================================================================
-     ส่วนที่ 2: ระบบหมูขุน (รองรับ 2 หลังแยกข้อมูลอิสระ)
+     ส่วนที่ 2: ระบบหมูขุน (2 หลังอิสระ + แยกเซ็นเกษตรกรแต่ละหลัง)
      ===================================================================== */
   const FAT_DOCS_MADE_DEFAULT = [
     { key: 'catchScale', label: 'บิลจับและใบชั่งฯ', fixed: true },
@@ -3250,7 +2080,7 @@
   ];
 
   const FAT_FEED_ROW_COUNT = 4;
-  const FAT_HOUSE_FIELDS = ['pens','pigSummary','pigDiffCause','pigNote','feeds','feedDiffCause','docsMade','docsCutoff','infra','comments'];
+  const FAT_HOUSE_FIELDS = ['pens','pigSummary','pigDiffCause','pigNote','feeds','feedDiffCause','docsMade','docsCutoff','infra','comments','farmerName'];
   const FAT_HOUSE_HDR = ['barnName','cv','houseNo'];
 
   function createFatInitialState(keepHeader = null) {
@@ -3284,11 +2114,12 @@
       feedDiffCause: '',
       docsMade: FAT_DOCS_MADE_DEFAULT.map(d => ({ key: d.key, label: d.label, fixed: d.fixed, docNo: '' })),
       docsCutoff: FAT_DOCS_CUTOFF_DEFAULT.map(d => ({ key: d.key, label: d.label, docInfo: '' })),
-      farmer: '',
+      farmerName: keepHeader ? (keepHeader.farmerName || '') : '',
       comments: '',
       infra,
+      farmerSign: { img: '', name: '', date: '' }, // แยกเซ็นเกษตรกรของหลังนั้นๆ
       houses: [null, null],
-      signatures: createEmptySignatures(),
+      signatures: createEmptySignatures(), // 4 ฝ่ายร่วม
       logs: []
     };
     applyDefaultSignaturesToReport(fresh);
@@ -3299,7 +2130,8 @@
     b.header = Object.assign({ barnName: '', cv: '', houseNo: '' }, b.header || {});
     b.pens = padArray(b.pens, FAT_PEN_COUNT, '');
     b.pigSummary = Object.assign({ book: '', counted: '' }, b.pigSummary || {});
-    ['pigDiffCause','pigNote','feedDiffCause','comments'].forEach(k => { if (typeof b[k] !== 'string') b[k] = ''; });
+    ['pigDiffCause','pigNote','feedDiffCause','comments','farmerName'].forEach(k => { if (typeof b[k] !== 'string') b[k] = ''; });
+    if (!b.farmerSign) b.farmerSign = { img: '', name: '', date: '' };
     if (!Array.isArray(b.feeds) || b.feeds.length === 0) {
       b.feeds = createFatInitialState().feeds;
     } else {
@@ -3318,6 +2150,7 @@
   function fatExtractHouse(src) {
     const o = { header: {} };
     FAT_HOUSE_FIELDS.forEach(k => { o[k] = src[k] === undefined ? '' : JSON.parse(JSON.stringify(src[k])); });
+    o.farmerSign = src.farmerSign ? JSON.parse(JSON.stringify(src.farmerSign)) : { img: '', name: '', date: '' };
     FAT_HOUSE_HDR.forEach(k => { o.header[k] = (src.header && src.header[k]) || ''; });
     return o;
   }
@@ -3360,6 +2193,7 @@
     fatCommitHouse();
     const c = JSON.parse(JSON.stringify(fatState.houses[i]));
     FAT_HOUSE_FIELDS.forEach(k => { fatState[k] = c[k]; });
+    fatState.farmerSign = c.farmerSign ? JSON.parse(JSON.stringify(c.farmerSign)) : { img: '', name: '', date: '' };
     FAT_HOUSE_HDR.forEach(k => { fatState.header[k] = c.header[k] || ''; });
     fatState.activeHouse = i;
     initFatRender();
@@ -3377,6 +2211,8 @@
       if (sm) sm.textContent = tot + ' ตัว';
       if (b) b.classList.toggle('active', i === s.activeHouse);
     });
+    const lbl = document.getElementById('currentHouseSignLabel');
+    if (lbl) lbl.textContent = `หลังที่ ${s.activeHouse + 1}`;
   }
 
   let fatState = loadFatCurrent();
@@ -3423,7 +2259,7 @@
   function fatHouseHasData(h) {
     if (!h) return false;
     const hd = h.header || {};
-    if ((hd.barnName || '').trim() || (hd.cv || '').trim() || (hd.houseNo || '').trim()) return true;
+    if ((hd.barnName || '').trim() || (hd.cv || '').trim() || (hd.houseNo || '').trim() || (h.farmerName || '').trim()) return true;
     if ((h.pigSummary && h.pigSummary.book) || (h.pigSummary && h.pigSummary.counted)) return true;
     if ((h.pens || []).some(v => v !== '')) return true;
     if ((h.feeds || []).some(f => f.code !== '' || f.book !== '' || f.counted !== '' || f.causeIn || f.causeOut)) return true;
@@ -3435,7 +2271,6 @@
 
   function fatHasAnyData(s) {
     if (s === fatState) fatCommitHouse();
-    if (((s.header && s.header.farmerName) || '').trim() || (s.farmer || '').trim()) return true;
     return (s.houses || [s]).some(fatHouseHasData);
   }
 
@@ -3447,6 +2282,7 @@
       const f = JSON.parse(JSON.stringify(r));
       const h = r.houses[i];
       FAT_HOUSE_FIELDS.forEach(k => { f[k] = JSON.parse(JSON.stringify(h[k])); });
+      f.farmerSign = h.farmerSign ? JSON.parse(JSON.stringify(h.farmerSign)) : { img: '', name: '', date: '' };
       FAT_HOUSE_HDR.forEach(k => { f.header[k] = h.header[k] || ''; });
       delete f.houses; delete f.activeHouse;
       if (idx.length > 1) f.reportId = (r.reportId || '') + '-H' + (i + 1);
@@ -3572,8 +2408,7 @@
     document.getElementById('fat_hdr_date').value = fatState.header.date || '';
     document.getElementById('fat_hdr_promoteFarm').value = getPromoteFarmDisplay(fatState.header);
     fatUpdateClearPFBtn();
-    const fNameEl = document.getElementById('fat_hdr_farmerName');
-    if (fNameEl) fNameEl.value = fatState.header.farmerName || '';
+    document.getElementById('fat_hdr_farmerName').value = fatState.farmerName || fatState.header.farmerName || '';
     document.getElementById('fat_hdr_barnName').value = fatState.header.barnName || '';
     document.getElementById('fat_hdr_cv').value = fatState.header.cv || '';
     document.getElementById('fat_hdr_houseNo').value = fatState.header.houseNo || '';
@@ -3754,18 +2589,85 @@
 
   function fatUpdateHeader(field, val) {
     fatState.header[field] = val;
+    if (field === 'farmerName') fatState.farmerName = val;
     fatSaveState();
   }
 
   function fatUpdateField(field, val) {
     fatState[field] = val;
+    if (field === 'farmerName') fatState.header.farmerName = val;
     fatSaveState();
   }
 
   function renderFatSignGrid() {
-    const grid = document.getElementById('fatSignGrid');
-    if (!grid) return;
-    renderSignCardsInto(grid, 'fat', fatState.signatures);
+    const farmerGrid = document.getElementById('fatFarmerSignGrid');
+    const commonGrid = document.getElementById('fatCommonSignGrid');
+    if (!farmerGrid || !commonGrid) return;
+
+    if (!fatState.farmerSign) fatState.farmerSign = { img: '', name: '', date: '' };
+    const fItem = fatState.farmerSign;
+    const fSigned = !!fItem.img;
+    const defDt = fatState.header.date || new Date().toISOString().slice(0, 10);
+
+    // การ์ดเซ็นเกษตรกรประจำหลังปัจจุบัน
+    farmerGrid.innerHTML = `
+      <div class="sign-card${fSigned ? ' signed' : ''}">
+        <div class="sign-card-head">
+          <span>เกษตรกร (หลังที่ ${fatState.activeHouse + 1})</span>
+          <span class="sign-role-badge">${fSigned ? '✅ เซ็นแล้ว' : '⏳ รอลงนาม'}</span>
+        </div>
+        <div class="sign-preview-box" onclick="openFatFarmerSignPad()" title="คลิกเพื่อเซ็นชื่อ">
+          ${fSigned ? `<img src="${fItem.img}" />` : `<span class="sign-preview-empty">แตะเพื่อเซ็นลายเซ็นเกษตรกร หลังที่ ${fatState.activeHouse + 1}</span>`}
+        </div>
+        <div class="field" style="margin-top:2px;">
+          <input type="text" class="cell-input text-left" style="font-size:0.82rem;padding:5px 8px;" placeholder="ชื่อ - นามสกุล เกษตรกรหลังนี้" value="${escapeHtml(fItem.name || fatState.farmerName || fatState.header.farmerName || '')}" onchange="updateFatFarmerMeta('name', this.value)" />
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="date" class="cell-input" style="font-size:0.8rem;padding:4px;" value="${escapeHtml(fItem.date || defDt)}" onchange="updateFatFarmerMeta('date', this.value)" />
+          <button type="button" class="btn" style="background:#2563eb;color:#fff;padding:6px 10px;" onclick="openFatFarmerSignPad()">✍️ เซ็น</button>
+          <label class="btn" style="background:#0369a1;color:#fff;padding:6px 10px;cursor:pointer;">📁 รูป<input type="file" accept="image/*" style="display:none;" onchange="uploadFatFarmerSign(this)" /></label>
+          ${fSigned ? `<button type="button" class="btn" style="background:#fee2e2;color:#b91c1c;padding:6px 8px;" onclick="clearFatFarmerSign()">🗑️</button>` : ''}
+        </div>
+      </div>`;
+
+    // การ์ด 4 ฝ่ายร่วม
+    renderSignCardsInto(commonGrid, 'fatCommon', fatState.signatures);
+  }
+
+  function openFatFarmerSignPad() {
+    activeSignTarget = { mode: 'fatFarmer', roleKey: 'farmer', settingMode: false };
+    document.getElementById('signPadTitle').textContent = `✍️ เซ็นชื่อเกษตรกร (หลังที่ ${fatState.activeHouse + 1})`;
+    document.getElementById('signPadSignerName').value = fatState.farmerSign.name || fatState.farmerName || fatState.header.farmerName || '';
+    document.getElementById('signPadDate').value = fatState.farmerSign.date || fatState.header.date || new Date().toISOString().slice(0, 10);
+    document.getElementById('signPadModal').classList.add('open');
+    setTimeout(() => { initSigPad(); clearSigPadCanvas(); }, 50);
+  }
+
+  function updateFatFarmerMeta(field, val) {
+    if (!fatState.farmerSign) fatState.farmerSign = { img: '', name: '', date: '' };
+    fatState.farmerSign[field] = val;
+    if (field === 'name') { fatState.farmerName = val; fatState.header.farmerName = val; }
+    fatSaveState();
+  }
+
+  function clearFatFarmerSign() {
+    if (!confirm('ต้องการลบลายเซ็นเกษตรกรหลังนี้?')) return;
+    if (fatState.farmerSign) { fatState.farmerSign.img = ''; fatState.farmerSign.name = ''; }
+    renderFatSignGrid();
+    fatSaveState();
+  }
+
+  function uploadFatFarmerSign(fileInput) {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    readImageDownscaled(file, 500, function (dataUrl) {
+      if (!fatState.farmerSign) fatState.farmerSign = { img: '', name: '', date: '' };
+      fatState.farmerSign.img = dataUrl;
+      if (!fatState.farmerSign.date) fatState.farmerSign.date = fatState.header.date || new Date().toISOString().slice(0, 10);
+      renderFatSignGrid();
+      fatSaveState();
+    });
   }
 
   function fatSwitchTab(tab, btn) {
@@ -4033,15 +2935,14 @@
     const num = v => (v === '' || v == null) ? '' : Number(v);
     const sgn = d => d === '' ? '' : (d > 0 ? '+' + d : d);
     const sigs = normalizeSignaturesObj(src.signatures);
-    const fSig = sigs.farmer || {};
-    const farmerName = isFarm ? '' : (sh.farmerName || src.farmer || '');
+
     const lines = (arr, n, cols) => {
       let o = '';
       for (let i = 0; i < n; i++) o += `<tr><td colspan="${cols}">${escapeHtml(arr[i] || '')}</td></tr>`;
       return o;
     };
 
-    const half = h => {
+    const half = (h) => {
       const hd = h.header || {};
       const b = num(h.pigSummary.book), c = num(h.pigSummary.counted);
       const pd = (b !== '' || c !== '') ? ((Number(b) || 0) - (Number(c) || 0)) : '';
@@ -4076,6 +2977,11 @@
       const infN = FAT_INFRA_ITEMS.map(it => `<td class="c b">${h.infra[it.key] === 'ไม่มี' ? '✓' : ''}</td>`).join('');
       const cm = String(h.comments || '').split('\n');
 
+      // ดึงลายเซ็นเกษตรกรประจำหลังนั้นๆ
+      const fItem = h.farmerSign || {};
+      const fName = isFarm ? '' : (h.farmerName || hd.farmerName || '');
+      const fImgHtml = fItem.img ? `<img src="${fItem.img}" />` : escapeHtml(fName);
+
       return `
       <div class="fx-half">
         <div class="fx-top">
@@ -4093,7 +2999,7 @@
               ${docs}
             </table>
             <div class="fx-farmer">
-              <div class="fx-farmer-sp">${fSig.img ? `<img src="${fSig.img}" />` : escapeHtml(farmerName)}</div>
+              <div class="fx-farmer-sp">${fImgHtml}</div>
               <div class="fx-farmer-lb">เกษตรกร</div>
             </div>
           </div>
@@ -4258,6 +3164,13 @@
       sigSettings[rKey].img = dataUrl;
       persistSigSettings();
       renderSigSettingsModal();
+    } else if (activeSignTarget.mode === 'fatFarmer') {
+      if (!fatState.farmerSign) fatState.farmerSign = { img: '', name: '', date: '' };
+      fatState.farmerSign.img = dataUrl;
+      if (sName) { fatState.farmerSign.name = sName; fatState.farmerName = sName; fatState.header.farmerName = sName; }
+      if (sDate) fatState.farmerSign.date = sDate;
+      renderFatSignGrid();
+      fatSaveState();
     } else {
       const targetState = activeSignTarget.mode === 'breed' ? state : fatState;
       const rKey = activeSignTarget.roleKey;
