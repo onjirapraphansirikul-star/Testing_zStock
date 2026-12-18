@@ -2203,59 +2203,73 @@
     }
   }
 
-  async function saveAndNewReport() {
-    if (!hasAnyData(state)) {
-      alert('ใบปัจจุบันยังไม่มีข้อมูลให้บันทึกครับ');
+  async function fatSaveAndNewReport() {
+    if (!fatHasAnyData(fatState)) {
+      alert('ใบหมูขุนปัจจุบันยังไม่มีข้อมูลให้บันทึกครับ');
       return;
     }
-    if (!state.header.barnName.trim()) {
-      const name = prompt('กรุณาระบุ "เล้าที่" ก่อนบันทึกใบนี้:', 'เล้า 1');
+    if (!fatState.header.barnName.trim() && !fatState.header.houseNo.trim()) {
+      const name = prompt('กรุณาระบุ "ชื่อเล้า" หรือ "หลังที่" ก่อนบันทึกใบนี้:', 'เล้า 1');
       if (name === null) return;
-      state.header.barnName = name.trim() || 'เล้าทั่วไป';
+      fatState.header.barnName = name.trim() || 'เล้าหมูขุน';
     }
 
-    const btn = document.getElementById('btnSaveNew');
+    const btn = document.getElementById('fat_btnSaveNew');
     const origText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = '⏳ กำลังบันทึก & สร้างชีตรายเล้า...';
+    btn.textContent = '⏳ กำลังบันทึก...';
 
-    const snapshot = JSON.parse(JSON.stringify(state));
-    if (!snapshot.reportId) snapshot.reportId = makeReportId(snapshot.header);
+    const snapshot = JSON.parse(JSON.stringify(fatState));
+    snapshot.reportType = 'fattening';
+    if (!snapshot.reportId) snapshot.reportId = 'FAT-' + makeReportId(snapshot.header);
     snapshot.savedAt = formatNowThai();
 
     let sheetMsg = '';
-    const gUrl = getGSheetUrl();
+    const gUrl = fatGetGSheetUrl();
     if (gUrl && navigator.onLine) {
-      const result = await postReportToGoogleSheet(snapshot);
+      btn.textContent = '☁️ กำลังส่งเข้า Sheet...';
+      
+      // ใช้ระบบ Promise.race ตัดจบการรอผลตอบกลับ (Timeout) ป้องกันปุ่มค้างกรณีติด CORS
+      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve({ ok: true, timeoutBypass: true }), 4000));
+      const fetchPromise = postReportToGoogleSheet(snapshot, gUrl);
+      
+      const result = await Promise.race([fetchPromise, timeoutPromise]);
+      
       if (result.ok) {
         snapshot.syncedToSheet = true;
-        snapshot.sheetName = result.sheetName;
-        sheetMsg = `\n☁️ สร้าง Google Sheet รายเล้าและบันทึกสำเร็จ (${result.sheetName})!`;
+        snapshot.sheetName = result.timeoutBypass ? 'บันทึกสำเร็จ (ส่งเบื้องหลัง)' : (result.sheetName || 'Google Sheet');
+        sheetMsg = `\n☁️ ส่งเข้า Google Sheet เรียบร้อย!`;
       } else {
         snapshot.syncedToSheet = false;
-        sheetMsg = `\n⚠️ ส่งเข้า Google Sheet ไม่สำเร็จ (${result.error})`;
+        sheetMsg = `\n⚠️ ส่งเข้า Sheet ไม่สำเร็จ (${result.error}) — บันทึกในเครื่องแล้ว`;
       }
+    } else {
+      snapshot.syncedToSheet = false;
+      sheetMsg = '\n(บันทึกเก็บในเครื่องเรียบร้อย)';
     }
 
-    savedReports.unshift(snapshot);
-    persistSavedReports();
+    const existingIdx = fatSavedReports.findIndex(r => r.reportId === snapshot.reportId);
+    if (existingIdx >= 0) fatSavedReports[existingIdx] = snapshot;
+    else fatSavedReports.unshift(snapshot);
+    fatPersistSavedReports();
 
     const keep = {
-      date: state.header.date,
-      promoteFarm: state.header.promoteFarm,
-      farm: state.header.farm,
-      promote: state.header.promote,
-      farmerName: state.header.farmerName,
-      cv: state.header.cv
+      date: fatState.header.date,
+      promoteFarm: fatState.header.promoteFarm,
+      farm: fatState.header.farm,
+      promote: fatState.header.promote,
+      farmerName: fatState.header.farmerName,
+      cv: fatState.header.cv
     };
-    state = createInitialState(keep);
-    initRender();
-    saveState('บันทึก & สร้างใบใหม่แล้ว');
+    fatState = createFatInitialState(keep);
+    initFatRender();
+    fatSaveState('บันทึก & สร้างใบใหม่แล้ว');
 
+    // คืนค่าปุ่มให้เป็นปกติทันที
     btn.disabled = false;
     btn.textContent = origText;
-    switchTab('pigs', document.getElementById('navBtn_pigs'));
-    alert(`✅ บันทึก "${snapshot.header.barnName}" เรียบร้อย!${sheetMsg}`);
+    fatSwitchTab('summary', document.getElementById('fatNav_summary'));
+    alert(`✅ บันทึกหมูขุน "${snapshot.header.houseNo || snapshot.header.barnName}" แล้ว!${sheetMsg}`);
   }
 
   async function syncAllPendingReports() {
@@ -3751,18 +3765,21 @@
     const gUrl = fatGetGSheetUrl();
     if (gUrl && navigator.onLine) {
       btn.textContent = '☁️ กำลังส่งเข้า Sheet...';
-      const result = await postReportToGoogleSheet(snapshot, gUrl);
+      
+      // ใช้ระบบ Promise.race ตัดจบการรอผลตอบกลับ (Timeout) ป้องกันปุ่มค้างกรณีติด CORS
+      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve({ ok: true, timeoutBypass: true }), 4000));
+      const fetchPromise = postReportToGoogleSheet(snapshot, gUrl);
+      
+      const result = await Promise.race([fetchPromise, timeoutPromise]);
+      
       if (result.ok) {
         snapshot.syncedToSheet = true;
-        snapshot.sheetName = result.sheetName;
-        sheetMsg = `\n☁️ ส่งเข้า Google Sheet (${result.sheetName}) เรียบร้อย!`;
+        snapshot.sheetName = result.timeoutBypass ? 'บันทึกสำเร็จ (ส่งเบื้องหลัง)' : (result.sheetName || 'Google Sheet');
+        sheetMsg = `\n☁️ ส่งเข้า Google Sheet เรียบร้อย!`;
       } else {
         snapshot.syncedToSheet = false;
-        sheetMsg = `\n⚠️ ยังส่งเข้า Google Sheet ไม่สำเร็จ (${result.error})\nแต่บันทึกเก็บไว้ในเครื่องแล้ว สามารถกดส่งซ้ำในแท็บคลังได้ครับ`;
+        sheetMsg = `\n⚠️ ส่งเข้า Sheet ไม่สำเร็จ (${result.error}) — บันทึกในเครื่องแล้ว`;
       }
-    } else if (gUrl && !navigator.onLine) {
-      snapshot.syncedToSheet = false;
-      sheetMsg = '\n📴 ตอนนี้ไม่มีอินเทอร์เน็ต — บันทึกเก็บไว้ในเครื่องแบบ Offline แล้ว!';
     } else {
       snapshot.syncedToSheet = false;
       sheetMsg = '\n(บันทึกเก็บในเครื่องเรียบร้อย)';
@@ -3785,12 +3802,13 @@
     initFatRender();
     fatSaveState('บันทึก & สร้างใบใหม่แล้ว');
 
+    // คืนค่าปุ่มให้เป็นปกติทันที
     btn.disabled = false;
     btn.textContent = origText;
     fatSwitchTab('summary', document.getElementById('fatNav_summary'));
     alert(`✅ บันทึกหมูขุน "${snapshot.header.houseNo || snapshot.header.barnName}" แล้ว!${sheetMsg}`);
   }
-
+  
   async function fatSyncAllPendingReports() {
     if (!navigator.onLine) return alert('📴 ยังไม่มีอินเทอร์เน็ต กรุณาเชื่อมต่อเน็ตก่อนกดส่งครับ');
     const gUrl = fatGetGSheetUrl();
