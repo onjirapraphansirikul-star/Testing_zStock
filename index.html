@@ -1006,7 +1006,12 @@
       .bp-colL, .bp-colR { display: flex; flex-direction: column; min-height: 0; }
       .bp-fill { display: flex; min-height: 0; }
       .bp-fill > table.bp { height: 100%; margin-bottom: 0; }
-      .bp-fill.g3 { flex: 3 1 0; } .bp-fill.g1 { flex: 1 1 0; }
+      .bp-fill.g3, .bp-fill.g1 { flex: 0 0 auto; }
+      .bp-colL .bp-fill > table.bp { height: auto; }
+      .bp-colL table.bp td { height: 6.2mm; }
+      .bp-colL table.bp th { height: 5.6mm; }
+      .bp-colL .bp-lines { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+      .bp-colL .bp-lines .ln { flex: 1 1 0; min-height: 5.5mm; }
       .bp-fill.gr { flex: 1 1 0; }
       .bp-sec { font-size: 9.5px; font-weight: 800; margin: 4px 0 0 0; }
       .bp-lines { margin-bottom: 3px; }
@@ -1022,7 +1027,7 @@
       table.bp th, table.bp td { border: 1px solid #222; padding: 1px 3px; font-size: 9px; text-align: center; vertical-align: middle; overflow: hidden; }
       table.bp th { background: #cfe8cb !important; font-weight: 800; font-size: 9px; line-height: 1.15; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.l { text-align: left; font-weight: 600; white-space: nowrap; }
-      table.bp td.small { font-size: 8px; white-space: nowrap; }
+      table.bp td.small { font-size: 7.5px; white-space: nowrap; }
       table.bp td.num { font-size: 10px; font-weight: 700; }
       table.bp tr.sumrow td { background: #e5e7eb !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.sow-on { background: #d1d5db !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -3046,7 +3051,7 @@
       }
     });
 
-    const COLG = '<colgroup><col style="width:17%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:6%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup>';
+    const COLG = '<colgroup><col style="width:16%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:16%"><col style="width:8%"><col style="width:9%"><col style="width:9%"></colgroup>';
     const FEED_ITEMS = ['', 'ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า'];
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
