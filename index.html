@@ -1654,7 +1654,7 @@
   </div>
 </div>
 
-  <script>
+<script>
   const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbw49F7JoiQ6UXOdDXWcZ5kna4r_W2pBLbN8Vha5Rez4yuwRz7Ekgt7RbLrVf7Cs18QH/exec';
 
   const GSHEET_URL_KEY = 'cpf_pig_gsheet_url_v1';
@@ -1813,7 +1813,6 @@
     reportObj.signatures = normalizeSignaturesObj(reportObj.signatures);
     const defaultDate = (reportObj.header && reportObj.header.date) || new Date().toISOString().slice(0, 10);
 
-    // ผู้ตรวจนับ
     if (!reportObj.signatures.inspector.img && sigSettings.inspector && sigSettings.inspector.img && sigSettings.inspector.autoApply) {
       reportObj.signatures.inspector.img = sigSettings.inspector.img;
       if (!reportObj.signatures.inspector.date) reportObj.signatures.inspector.date = defaultDate;
@@ -1822,7 +1821,6 @@
       reportObj.signatures.inspector.name = currentUser.name;
     }
 
-    // บัญชี
     if (!reportObj.signatures.accountant.img && sigSettings.accountant && sigSettings.accountant.img && sigSettings.accountant.autoApply) {
       reportObj.signatures.accountant.img = sigSettings.accountant.img;
       if (!reportObj.signatures.accountant.date) reportObj.signatures.accountant.date = defaultDate;
@@ -4118,6 +4116,28 @@
       refreshSignGrids();
     }
     closeModal('signPadModal');
+  }
+
+  window.addEventListener('online', updateNetworkUI);
+  window.addEventListener('offline', updateNetworkUI);
+
+  if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => {
+          reg.update();
+          console.log('PWA Offline Ready');
+        })
+        .catch(err => console.warn('SW register failed:', err));
+    });
   }
 
   initRender();
