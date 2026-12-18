@@ -995,15 +995,24 @@
     @media print {
       html { background: #fff !important; }
       body.mode-breed #breedApp > *:not(#breedPrintSheet) { display: none !important; }
-      body.mode-breed #breedPrintSheet { display: block !important; width: 100%; color: #000; font-size: 9px; }
+      body.mode-breed #breedPrintSheet { display: flex !important; flex-direction: column; width: 100%; height: 282mm; color: #000; font-size: 9px; overflow: hidden; }
       .bp-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2px; }
       .bp-head .co { font-size: 13px; font-weight: 800; }
       .bp-sub { font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
       .bp-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 9.5px; margin-bottom: 4px; }
       .bp-meta b { font-weight: 700; }
-      .bp-cols { display: grid; grid-template-columns: 1.12fr 1fr; gap: 5px; align-items: start; }
+      .bp-cols { display: grid; grid-template-columns: 1.12fr 1fr; gap: 5px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+      .bp-colL, .bp-colR { display: flex; flex-direction: column; min-height: 0; }
+      .bp-fill { display: flex; min-height: 0; }
+      .bp-fill > table.bp { height: 100%; margin-bottom: 0; }
+      .bp-fill.g3 { flex: 3 1 0; } .bp-fill.g1 { flex: 1 1 0; }
+      .bp-fill.gr { flex: 1 1 0; }
+      .bp-sec { font-size: 8.5px; font-weight: 800; margin: 3px 0 0 0; }
+      .bp-lines { margin-bottom: 3px; }
+      .bp-lines .ln { border-bottom: 1px solid #000; min-height: 5.6mm; font-size: 8.5px; padding: 1px 2px; line-height: 1.35; }
+      .bp-bottom { margin-top: auto; padding-top: 4px; }
       table.bp { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4px; }
-      table.bp th, table.bp td { border: 1px solid #000; padding: 1px 2px; font-size: 7.5px; text-align: center; vertical-align: middle; height: 13.5px; overflow: hidden; }
+      table.bp th, table.bp td { border: 1px solid #000; padding: 1px 2px; font-size: 7.5px; text-align: center; vertical-align: middle; overflow: hidden; }
       table.bp th { background: #dcefd9 !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.l { text-align: left; font-weight: 600; }
       table.bp td.small { font-size: 6.8px; }
@@ -1645,7 +1654,7 @@
 </div>
 
 <script>
-  const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbxdDtnC0qLtD2Y8Ubd_lzFsfBiScDrirG3LzhEH1up8s3sKMAML6EWth8muC5VXipZH/exec';
+  const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbzwwFwwWqQ8tLo_tp9F08MKoTNLev-WJPIDGyOExGmPH4_rdn59tLPXF3FpIEXdNA6M/exec';
 
   const GSHEET_URL_KEY = 'cpf_pig_gsheet_url_v1';
   const CURRENT_KEY = 'cpf_pig_stock_current_v4';
@@ -3019,7 +3028,7 @@
         r.keys.forEach(k => { const v = (pd[k] || {}).counted; if (v !== '' && v !== undefined) { tot += Number(v) || 0; has = true; } });
         const pro = nv(g.pigpro);
         const cnt = has ? tot : '';
-        leftRows += `<tr class="sumrow"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${fd(calc(pro, cnt))}</td><td colspan="6" class="l small">${escapeHtml(g.cause || '')}</td></tr>`;
+        leftRows += `<tr class="sumrow"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       } else {
         const d = r.key ? (pd[r.key] || {}) : {};
         const pro = nv(d.pigpro), cnt = nv(d.counted);
@@ -3031,8 +3040,28 @@
     let feedRows = '';
     (state.feedData || []).forEach(f => {
       const rp = nv(f.report), ct = nv(f.counted);
-      feedRows += `<tr><td>${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${fd(calc(rp, ct))}</td><td>${escapeHtml(f.causeIn || '')}</td><td>${escapeHtml(f.causeOut || '')}</td></tr>`;
+      feedRows += `<tr style="height:${(100 / Math.max(1, (state.feedData || []).length)).toFixed(2)}%"><td>${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${fd(calc(rp, ct))}</td></tr>`;
     });
+
+
+    const pigLines = [];
+    [['piglet', 'ลูกสุกร'], ['boar', 'พ่อพันธุ์'], ['sow', 'แม่พันธุ์']].forEach(([k, name]) => {
+      const t = ((pd[k] || {}).cause || '').trim();
+      if (t) pigLines.push(`สาเหตุผลต่าง${name}: ${t}`);
+    });
+    if ((state.pigNote || '').trim()) pigLines.push(state.pigNote.trim());
+    const feedLines = [];
+    (state.feedData || []).forEach((f, i) => {
+      const parts = [f.causeIn ? `รับเข้า: ${f.causeIn}` : '', f.causeOut ? `ใช้ไป: ${f.causeOut}` : ''].filter(Boolean).join(', ');
+      if (parts) feedLines.push(`เบอร์ ${f.code || (i + 1)} — ${parts}`);
+    });
+    if ((state.feedNote || '').trim()) feedLines.push(state.feedNote.trim());
+    const mkLines = (arr, min) => {
+      const n = Math.max(min, arr.length);
+      let o = '';
+      for (let i = 0; i < n; i++) o += `<div class="ln">${escapeHtml(arr[i] || '')}</div>`;
+      return o;
+    };
 
     const cols = ['A', 'B', 'C', 'D'];
     let penRows = '';
@@ -3065,40 +3094,48 @@
         ${isFarm ? '' : `<span><b>เกษตรกร:</b> ${escapeHtml(h.farmerName || '')}</span><span><b>C.V.:</b> ${escapeHtml(h.cv || '')}</span>`}
       </div>
       <div class="bp-cols">
-        <div>
-          <table class="bp">
-            <colgroup><col style="width:17%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:6%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup>
-            <thead>
-              <tr><th>ชนิด</th><th>รายงาน PigPro</th><th>ตรวจนับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่</th><th>วัน/เดือน/ปี</th></tr>
-            </thead>
-            <tbody>${leftRows}</tbody>
-          </table>
-          <div class="bp-note"><b>หมายเหตุ:</b> ${escapeHtml(state.pigNote || '')}</div>
+        <div class="bp-colL">
+          <div class="bp-fill g3">
+            <table class="bp">
+              <colgroup><col style="width:17%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:6%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup>
+              <thead>
+                <tr><th>ชนิด</th><th>รายงาน PigPro</th><th>ตรวจนับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่</th><th>วัน/เดือน/ปี</th></tr>
+              </thead>
+              <tbody>${leftRows}</tbody>
+            </table>
+          </div>
+          <div class="bp-sec">หมายเหตุ / ระบุสาเหตุผลต่าง (สุกร)</div>
+          <div class="bp-lines">${mkLines(pigLines, 5)}</div>
 
-          <table class="bp">
-            <thead>
-              <tr><th colspan="4">การตรวจนับอาหารคงเหลือ</th><th colspan="2">สาเหตุผลต่าง</th></tr>
-              <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th><th>รับเข้า</th><th>ใช้ไป</th></tr>
-            </thead>
-            <tbody>${feedRows}</tbody>
-          </table>
-          <div class="bp-note"><b>หมายเหตุ:</b> ${escapeHtml(state.feedNote || '')}</div>
+          <div class="bp-fill g1">
+            <table class="bp">
+              <thead>
+                <tr><th colspan="4">การตรวจนับอาหารคงเหลือ</th></tr>
+                <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th></tr>
+              </thead>
+              <tbody>${feedRows}</tbody>
+            </table>
+          </div>
+          <div class="bp-sec">หมายเหตุ / ระบุสาเหตุผลต่าง (อาหาร)</div>
+          <div class="bp-lines">${mkLines(feedLines, 5)}</div>
         </div>
 
-        <div>
+        <div class="bp-colR">
           <div class="bp-legend"><i></i>เลขคอกที่ไฮไลท์สีเทา = มีแม่พันธุ์ในคอก (ไม่ไฮไลท์ = ไม่มีแม่)</div>
-          <table class="bp">
-            <thead>
-              <tr><th colspan="8">แม่พันธุ์เข้าเล้าทดแทน / ลูกเล้าคลอด</th></tr>
-              <tr><th colspan="2">A</th><th colspan="2">B</th><th colspan="2">C</th><th colspan="2">D</th></tr>
-              <tr><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th></tr>
-            </thead>
-            <tbody>${penRows}</tbody>
-            <tfoot>${totRow}</tfoot>
-          </table>
+          <div class="bp-fill gr">
+            <table class="bp">
+              <thead>
+                <tr><th colspan="8">แม่พันธุ์เข้าเล้าทดแทน / ลูกเล้าคลอด</th></tr>
+                <tr><th colspan="2">A</th><th colspan="2">B</th><th colspan="2">C</th><th colspan="2">D</th></tr>
+                <tr><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th><th>No.</th><th>จ.น.ตัว</th></tr>
+              </thead>
+              <tbody>${penRows}</tbody>
+              <tfoot>${totRow}</tfoot>
+            </table>
+          </div>
         </div>
       </div>
-      <div style="margin-top:4px;">${buildPrintSignTableHtml(state.signatures, h.date)}</div>
+      <div class="bp-bottom">${buildPrintSignTableHtml(state.signatures, h.date)}</div>
     `;
   }
 
