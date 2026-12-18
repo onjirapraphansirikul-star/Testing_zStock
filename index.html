@@ -2984,6 +2984,7 @@
         <div style="display:flex; gap:6px; align-items:center;">
           <input type="date" class="cell-input" style="font-size:0.8rem;padding:4px;" value="${escapeHtml(dateVal)}" onchange="updateSignMeta('${modeName}', '${r.key}', 'date', this.value)" />
           <button type="button" class="btn" style="background:#2563eb;color:#fff;padding:6px 10px;" onclick="openSignPad('${modeName}', '${r.key}')">✍️ เซ็น</button>
+          <label class="btn" style="background:#0369a1;color:#fff;padding:6px 10px;cursor:pointer;">📁 รูป<input type="file" accept="image/*" style="display:none;" onchange="uploadSignImage('${modeName}', '${r.key}', this)" /></label>
           ${isSigned ? `<button type="button" class="btn" style="background:#fee2e2;color:#b91c1c;padding:6px 8px;" onclick="clearSignature('${modeName}', '${r.key}')">🗑️</button>` : ''}
         </div>
       `;
@@ -3046,7 +3047,7 @@
     });
 
     const COLG = '<colgroup><col style="width:17%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:6%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup>';
-    const FEED_ITEMS = ['ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า', ''];
+    const FEED_ITEMS = ['', 'ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า'];
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
       const rp = nv(f.report), ct = nv(f.counted);
@@ -4629,18 +4630,50 @@
     }
   }
 
-  function handleSigImageUpload(roleKey, fileInput) {
-    const file = fileInput.files[0];
-    if (!file) return;
+  function readImageDownscaled(file, maxW, cb) {
     const reader = new FileReader();
     reader.onload = function (e) {
-      const dataUrl = e.target.result;
+      const img = new Image();
+      img.onload = function () {
+        const scale = Math.min(1, maxW / img.width);
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * scale));
+        cv.height = Math.max(1, Math.round(img.height * scale));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL('image/png'));
+      };
+      img.onerror = function () { alert('เปิดไฟล์รูปนี้ไม่ได้ กรุณาเลือกไฟล์ภาพ (JPG/PNG)'); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadSignImage(mode, roleKey, fileInput) {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    readImageDownscaled(file, 500, function (dataUrl) {
+      const targetState = mode === 'breed' ? state : fatState;
+      if (!targetState.signatures[roleKey]) targetState.signatures[roleKey] = { img: '', name: '', date: '' };
+      targetState.signatures[roleKey].img = dataUrl;
+      if (!targetState.signatures[roleKey].date) {
+        targetState.signatures[roleKey].date = targetState.header.date || new Date().toISOString().slice(0, 10);
+      }
+      if (mode === 'breed') { renderBreedSignGrid(); saveState('เพิ่มรูปลายเซ็นแล้ว'); }
+      else { renderFatSignGrid(); fatSaveState('เพิ่มรูปลายเซ็นแล้ว'); }
+    });
+  }
+
+  function handleSigImageUpload(roleKey, fileInput) {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    readImageDownscaled(file, 500, function (dataUrl) {
       if (!sigSettings[roleKey]) sigSettings[roleKey] = { img: '', autoApply: true };
       sigSettings[roleKey].img = dataUrl;
       persistSigSettings();
       renderSigSettingsModal();
-    };
-    reader.readAsDataURL(file);
+    });
   }
 
   function clearSavedRoleSignature(roleKey) {
