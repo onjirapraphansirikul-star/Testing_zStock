@@ -2226,26 +2226,35 @@
 
     let sheetMsg = '';
     const gUrl = fatGetGSheetUrl();
+    
     if (gUrl && navigator.onLine) {
       btn.textContent = '☁️ กำลังส่งเข้า Sheet...';
       
-      // ใช้ระบบ Promise.race ตัดจบการรอผลตอบกลับ (Timeout) ป้องกันปุ่มค้างกรณีติด CORS
-      const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve({ ok: true, timeoutBypass: true }), 4000));
-      const fetchPromise = postReportToGoogleSheet(snapshot, gUrl);
-      
-      const result = await Promise.race([fetchPromise, timeoutPromise]);
-      
-      if (result.ok) {
-        snapshot.syncedToSheet = true;
-        snapshot.sheetName = result.timeoutBypass ? 'บันทึกสำเร็จ (ส่งเบื้องหลัง)' : (result.sheetName || 'Google Sheet');
-        sheetMsg = `\n☁️ ส่งเข้า Google Sheet เรียบร้อย!`;
-      } else {
+      try {
+        // ใช้การหน่วงเวลาเผื่อกรณีเน็ตช้า แต่รอผลลัพธ์จาก postReportToGoogleSheet จริงๆ
+        const result = await Promise.race([
+          postReportToGoogleSheet(snapshot, gUrl),
+          new Promise((resolve) => setTimeout(() => resolve({ ok: false, timeout: true }), 12000))
+        ]);
+
+        if (result && result.ok) {
+          snapshot.syncedToSheet = true;
+          snapshot.sheetName = result.sheetName || 'Google Sheet';
+          sheetMsg = `\n☁️ สร้างชีตและส่งเข้า Google Sheet (${snapshot.sheetName}) สำเร็จ!`;
+        } else if (result && result.timeout) {
+          snapshot.syncedToSheet = false;
+          sheetMsg = `\n⚠️ การเชื่อมต่อใช้เวลานานเกินไป แต่ข้อมูลถูกบันทึกในเครื่องแล้ว (สามารถกด "ส่งเข้า Sheet" ซ้ำในคลังได้)`;
+        } else {
+          snapshot.syncedToSheet = false;
+          sheetMsg = `\n⚠️ ส่งเข้า Google Sheet ไม่สำเร็จ (${result?.error || 'Unknown error'}) — บันทึกในเครื่องแล้ว`;
+        }
+      } catch (err) {
         snapshot.syncedToSheet = false;
-        sheetMsg = `\n⚠️ ส่งเข้า Sheet ไม่สำเร็จ (${result.error}) — บันทึกในเครื่องแล้ว`;
+        sheetMsg = `\n⚠️ เกิดข้อผิดพลาดในการส่งเน็ต: ${err.message} — บันทึกในเครื่องแล้ว`;
       }
     } else {
       snapshot.syncedToSheet = false;
-      sheetMsg = '\n(บันทึกเก็บในเครื่องเรียบร้อย)';
+      sheetMsg = '\n(บันทึกเก็บในเครื่องเรียบร้อย เนื่องจากออฟไลน์หรือไม่ได้ใส่ลิงก์)';
     }
 
     const existingIdx = fatSavedReports.findIndex(r => r.reportId === snapshot.reportId);
@@ -2265,13 +2274,14 @@
     initFatRender();
     fatSaveState('บันทึก & สร้างใบใหม่แล้ว');
 
-    // คืนค่าปุ่มให้เป็นปกติทันที
+    // คืนค่าปุ่มให้เป็นปกติ และสั่ง Pop-up แจ้งเตือนขึ้นมาทันที
     btn.disabled = false;
     btn.textContent = origText;
     fatSwitchTab('summary', document.getElementById('fatNav_summary'));
-    alert(`✅ บันทึกหมูขุน "${snapshot.header.houseNo || snapshot.header.barnName}" แล้ว!${sheetMsg}`);
+    
+    alert(`✅ บันทึกหมูขุน "${snapshot.header.houseNo || snapshot.header.barnName}" เรียบร้อย!${sheetMsg}`);
   }
-
+  
   async function syncAllPendingReports() {
     if (!navigator.onLine) {
       alert('📴 ยังไม่มีอินเทอร์เน็ต กรุณาเชื่อมต่อเน็ตก่อนกดส่งครับ');
