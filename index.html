@@ -1119,6 +1119,7 @@
     <div class="top-actions">
       <button class="btn btn-save-new" id="btnSaveNew" onclick="saveAndNewReport()">💾 บันทึก &amp; สร้างใบใหม่</button>
       <button class="btn btn-print" onclick="printMode('breed')">🖨️ พิมพ์ A4</button>
+      <button class="btn" style="background:#b91c1c;color:#fff;" onclick="exportPdf('breed')">📄 PDF</button>
       <button class="btn btn-clear" onclick="clearCurrentDraft()">🗑️ ล้างใบนี้</button>
     </div>
   </div>
@@ -1392,6 +1393,7 @@
       <div class="top-actions">
         <button class="btn btn-save-new" id="fat_btnSaveNew" onclick="fatSaveAndNewReport()">💾 บันทึก &amp; สร้างใบใหม่</button>
         <button class="btn btn-print" onclick="printMode('fat')">🖨️ พิมพ์ A4</button>
+        <button class="btn" style="background:#b91c1c;color:#fff;" onclick="exportPdf('fat')">📄 PDF</button>
         <button class="btn btn-clear" onclick="fatClearCurrentDraft()">🗑️ ล้างใบนี้</button>
       </div>
     </div>
@@ -1688,6 +1690,24 @@
       <div style="display:flex; gap:6px;">
         <button type="button" class="btn" style="background:#e2e8f0; color:#334155;" onclick="closeModal('signPadModal')">ยกเลิก</button>
         <button type="button" class="btn btn-save-new" style="flex:0 0 auto; padding:8px 16px;" onclick="saveSigPad()">💾 บันทึกลายเซ็น</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 4: บันทึกเป็น PDF ==================== -->
+<div class="modal-backdrop no-print" id="pdfModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-head" style="background:#b91c1c;">
+      <span>📄 บันทึกเป็น PDF</span>
+      <button type="button" class="modal-close" onclick="closePdfModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="pdfStatus" style="font-weight:700; margin-bottom:10px; word-break:break-all;"></div>
+      <div id="pdfActions" style="display:none; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-save-new" style="padding:12px; flex:none;" id="pdfBtnShare" onclick="sharePdf()">📤 แชร์ / บันทึกลงเครื่อง</button>
+        <button type="button" class="btn btn-print" style="padding:12px;" onclick="downloadPdf()">⬇️ ดาวน์โหลดไฟล์ PDF</button>
+        <button type="button" class="btn" style="padding:12px; background:#e2e8f0; color:#334155;" onclick="openPdf()">👁️ เปิดดู PDF</button>
       </div>
     </div>
   </div>
@@ -3024,6 +3044,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           ${!r.syncedToSheet ? `<button class="btn" style="background:#16a34a;color:#fff;" onclick="retrySyncReport('${r.reportId}')">☁️ ส่งเข้า Sheet</button>` : ''}
           <button class="btn" style="background:#475569;color:#fff;" onclick="printSavedReport('${r.reportId}')">🖨️ พิมพ์</button>
+          <button class="btn" style="background:#b91c1c;color:#fff;" onclick="exportPdf('breed','${r.reportId}')">📄 PDF</button>
           <button class="btn" style="background:#2563eb;color:#fff;" onclick="loadReportForEdit('${r.reportId}')">📂 เปิด/แก้ไข</button>
           <button class="btn" style="background:#fee2e2;color:#b91c1c;" onclick="deleteSavedReport('${r.reportId}')">🗑️</button>
         </div>
@@ -3993,6 +4014,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           ${!r.syncedToSheet ? `<button class="btn" style="background:#16a34a;color:#fff;" onclick="fatRetrySyncReport('${r.reportId}')">☁️ ส่งเข้า Sheet</button>` : ''}
           <button class="btn" style="background:#475569;color:#fff;" onclick="fatPrintSavedReport('${r.reportId}')">🖨️ พิมพ์</button>
+          <button class="btn" style="background:#b91c1c;color:#fff;" onclick="exportPdf('fat','${r.reportId}')">📄 PDF</button>
           <button class="btn" style="background:#2563eb;color:#fff;" onclick="fatLoadReportForEdit('${r.reportId}')">📂 เปิด/แก้ไข</button>
           <button class="btn" style="background:#fee2e2;color:#b91c1c;" onclick="fatDeleteSavedReport('${r.reportId}')">🗑️</button>
         </div>
@@ -4469,7 +4491,7 @@
     });
   }
 
-  function openLoginModal() {
+function openLoginModal() {
     const users = loadAuthUsers();
     const quickWrap = document.getElementById('loginQuickWrap');
     const quickList = document.getElementById('loginQuickList');
@@ -4494,7 +4516,7 @@
     document.getElementById('login_role').value = role;
   }
 
-function submitLogin() {
+  function submitLogin() {
     const name = document.getElementById('login_username').value.trim();
     const role = document.getElementById('login_role').value;
     const errEl = document.getElementById('login_error');
@@ -4554,6 +4576,183 @@ function submitLogin() {
 
   function closeModal(modalId) { document.getElementById(modalId).classList.remove('open'); }
 
+  /* ================= PDF EXPORT ================= */
+  const PDF_LIBS = {
+    html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+    jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+  };
+  const _libPromises = {};
+  let pdfBusy = false;
+  let lastPdf = null;
+
+  function loadScriptOnce(url) {
+    if (_libPromises[url]) return _libPromises[url];
+    _libPromises[url] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = resolve;
+      s.onerror = () => { delete _libPromises[url]; reject(new Error('โหลดตัวสร้าง PDF ไม่ได้ (ต้องต่อเน็ตอย่างน้อย 1 ครั้งเพื่อโหลดไว้ในเครื่อง)')); };
+      document.head.appendChild(s);
+    });
+    return _libPromises[url];
+  }
+
+  async function ensurePdfLibs() {
+    await Promise.all([loadScriptOnce(PDF_LIBS.html2canvas), loadScriptOnce(PDF_LIBS.jspdf)]);
+    if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw new Error('ตัวสร้าง PDF ไม่พร้อมใช้งาน');
+  }
+
+  function buildPrintCssForCapture() {
+    let css = '';
+    Array.from(document.styleSheets).forEach(sheet => {
+      let rules;
+      try { rules = sheet.cssRules; } catch (e) { return; }
+      Array.from(rules).forEach(rule => {
+        if (rule.type === CSSRule.MEDIA_RULE) {
+          if (/print/i.test(rule.conditionText || (rule.media && rule.media.mediaText) || '')) {
+            Array.from(rule.cssRules).forEach(r => { if (r.type !== CSSRule.PAGE_RULE) css += r.cssText + '\n'; });
+          }
+        } else if (rule.type === CSSRule.STYLE_RULE) {
+          css += rule.cssText + '\n';
+        }
+      });
+    });
+    return css;
+  }
+
+  function sheetHtmlForBreed(report) {
+    const prev = state;
+    try {
+      if (report) state = normalizeState(JSON.parse(JSON.stringify(report)));
+      renderBreedPrintSheet();
+      return document.getElementById('breedPrintSheet').innerHTML;
+    } finally {
+      state = prev;
+      renderBreedPrintSheet();
+    }
+  }
+
+  function sheetHtmlForFat(report) {
+    const src = report ? normalizeFatState(JSON.parse(JSON.stringify(report))) : fatState;
+    renderFatPrintSheet(src);
+    return document.getElementById('fatPrintSheet').innerHTML;
+  }
+
+  async function renderSheetToCanvas(mode, sheetHtml) {
+    const appId = mode === 'breed' ? 'breedApp' : 'fatApp';
+    const sheetId = mode === 'breed' ? 'breedPrintSheet' : 'fatPrintSheet';
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1400px;border:0;';
+    document.body.appendChild(iframe);
+    try {
+      const idoc = iframe.contentDocument;
+      idoc.open();
+      idoc.write(`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><style>${buildPrintCssForCapture()}</style></head>
+        <body class="mode-${mode}" style="margin:0;padding:0;background:#fff;">
+          <div id="pdfWrap" style="width:196mm;padding:7mm;background:#fff;box-sizing:content-box;">
+            <div id="${appId}"><div id="${sheetId}">${sheetHtml}</div></div>
+          </div>
+        </body></html>`);
+      idoc.close();
+
+      await new Promise(r => setTimeout(r, 200));
+      if (idoc.fonts && idoc.fonts.ready) { try { await idoc.fonts.ready; } catch (e) {} }
+      await Promise.all(Array.from(idoc.images).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
+
+      const wrap = idoc.getElementById('pdfWrap');
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      return await window.html2canvas(wrap, {
+        scale: isMobile ? 2.5 : 3,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: 794,
+        windowHeight: wrap.scrollHeight
+      });
+    } finally {
+      iframe.remove();
+    }
+  }
+
+  function canvasToPdfBlob(canvas) {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const PW = 210, PH = 297;
+    let w = PW, h = canvas.height * PW / canvas.width;
+    if (h > PH) { h = PH; w = canvas.width * PH / canvas.height; }
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (PW - w) / 2, 0, w, h, undefined, 'FAST');
+    return pdf.output('blob');
+  }
+
+  function makePdfFileName(mode, h) {
+    const base = mode === 'breed' ? 'สุกรพันธุ์' : 'สุกรขุน';
+    const parts = [base, getPromoteFarmDisplay(h), (h.barnName || '').trim(), h.date].filter(Boolean);
+    return parts.join('_').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 90) + '.pdf';
+  }
+
+  function setPdfModal(statusText, ready) {
+    document.getElementById('pdfStatus').textContent = statusText;
+    document.getElementById('pdfActions').style.display = ready ? 'flex' : 'none';
+    document.getElementById('pdfModal').classList.add('open');
+  }
+  function closePdfModal() { document.getElementById('pdfModal').classList.remove('open'); }
+
+  async function exportPdf(mode, reportId = null) {
+    if (pdfBusy) return;
+    pdfBusy = true;
+    setPdfModal('⏳ กำลังสร้าง PDF... (อย่าปิดหน้านี้)', false);
+    try {
+      let report = null;
+      if (reportId) {
+        report = (mode === 'breed' ? savedReports : fatSavedReports).find(r => r.reportId === reportId);
+        if (!report) throw new Error('ไม่พบใบงานนี้ในคลัง');
+      }
+      await ensurePdfLibs();
+      const html = mode === 'breed' ? sheetHtmlForBreed(report) : sheetHtmlForFat(report);
+      const canvas = await renderSheetToCanvas(mode, html);
+      const blob = canvasToPdfBlob(canvas);
+      const hdr = report ? report.header : (mode === 'breed' ? state.header : fatState.header);
+      const name = makePdfFileName(mode, hdr);
+      const file = new File([blob], name, { type: 'application/pdf' });
+      lastPdf = { blob, file, name };
+
+      const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      document.getElementById('pdfBtnShare').style.display = canShare ? '' : 'none';
+      setPdfModal('✅ สร้างไฟล์แล้ว: ' + name, true);
+    } catch (err) {
+      closePdfModal();
+      alert('❌ สร้าง PDF ไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+    } finally {
+      pdfBusy = false;
+    }
+  }
+
+  async function sharePdf() {
+    if (!lastPdf) return;
+    try {
+      await navigator.share({ files: [lastPdf.file], title: lastPdf.name });
+    } catch (e) {
+      if (e && e.name !== 'AbortError') alert('แชร์ไม่สำเร็จ ลองกด "ดาวน์โหลด" แทน');
+    }
+  }
+
+  function downloadPdf() {
+    if (!lastPdf) return;
+    const url = URL.createObjectURL(lastPdf.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = lastPdf.name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  function openPdf() {
+    if (!lastPdf) return;
+    const url = URL.createObjectURL(lastPdf.blob);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  window.addEventListener('load', () => { if (navigator.onLine) ensurePdfLibs().catch(() => {}); });
   window.addEventListener('online', updateNetworkUI);
   window.addEventListener('offline', updateNetworkUI);
 
