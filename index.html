@@ -1,3 +1,6 @@
+นี่คือโค้ดทั้งหมดที่ได้รับการปรับปรุงเรียบร้อยแล้ว โดยนำ **แพตช์ปรับฟอร์มพิมพ์สุกรพันธุ์ (A4 แนวตั้ง)** ที่คุณต้องการรวมเข้ากับโครงสร้างระบบเดิมทั้งหมดอย่างสมบูรณ์ คุณสามารถคัดลอกโค้ดด้านล่างนี้ไปใช้แทนไฟล์ HTML เดิมได้ทันทีครับ:
+
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -916,41 +919,11 @@
       body.mode-breed #mobilePenContainer,
       body.mode-breed .pen-row-tabs { display: none !important; }
       body.mode-breed .tab-pane { display: block !important; }
-      body.mode-breed .print-sign-wrap { display: block !important; page-break-inside: avoid; }
+      body.mode-breed .print-sign-wrap { display: none !important; }
       body.mode-breed #fullPenTableWrap { display: block !important; border: none; overflow: visible; border-radius: 0; }
       body.mode-breed .card { border: none; box-shadow: none; padding: 0; margin: 0 0 6px 0; }
-      body.mode-breed .print-only-header { display: block; margin-bottom: 6px; }
-      body.mode-breed .print-only-header h2 { margin: 0; font-size: 14px; }
-      body.mode-breed .print-only-header h3 { margin: 2px 0 6px 0; font-size: 12px; font-weight: 600; }
+      body.mode-breed .print-only-header { display: none !important; }
       body.mode-breed .screen-only-title { display: none !important; }
-
-      body.mode-breed .print-2col { display: grid !important; grid-template-columns: 1.1fr 1.3fr; gap: 6px; align-items: start; }
-      body.mode-breed table.mobile-cards,
-      body.mode-breed table.mobile-cards thead,
-      body.mode-breed table.mobile-cards tbody,
-      body.mode-breed table.mobile-cards tr,
-      body.mode-breed table.mobile-cards td {
-        display: revert !important; border: 1px solid #000 !important; padding: 2px 3px !important; margin: 0 !important; background: transparent !important;
-      }
-      body.mode-breed table.mobile-cards td::before { display: none !important; }
-      body.mode-breed table.form-table { font-size: 9px; }
-      body.mode-breed table.form-table th { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; border: 1px solid #000; font-size: 8.5px; }
-      body.mode-breed table.form-table tr.sum-row td { background: #f3f4f6 !important; color: #000; }
-      body.mode-breed .cell-input, body.mode-breed select { border: none; background: transparent !important; padding: 1px; font-size: 9px; color: #000 !important; appearance: none; }
-      body.mode-breed .diff-nonzero { background: transparent !important; color: #000; }
-      body.mode-breed .pen-summary-banner { border: 1px solid #000; padding: 3px 6px; font-size: 9px; margin-bottom: 4px; background: #fff; }
-      body.mode-breed table.grid-table { font-size: 7.5px; table-layout: auto; min-width: 0; }
-      body.mode-breed table.grid-table thead th { position: static; background: #f3f4f6 !important; font-size: 7.5px; }
-      body.mode-breed table.grid-table th, body.mode-breed table.grid-table td { border: 1px solid #000 !important; padding: 0.5px 1px; }
-      body.mode-breed table.grid-table td.pen-no { width: 22px; }
-      body.mode-breed table.grid-table input.pen-input { padding: 0; font-size: 7.5px; min-width: 18px; }
-      body.mode-breed table.grid-table tr.total-foot td { background: #f3f4f6 !important; color: #000; font-size: 7.5px; }
-      body.mode-breed .header-grid { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10px; margin-bottom: 6px; }
-      body.mode-breed .field label { display: inline; font-weight: 700; color: #000; margin-right: 4px; }
-      body.mode-breed .field input { border: none; border-bottom: 1px dotted #000; border-radius: 0; padding: 1px 4px; width: auto; font-size: 10px; }
-      body.mode-breed .combo-wrap { display: inline-block; }
-      body.mode-breed .combo-wrap input[type="text"] { padding-right: 4px; }
-      body.mode-breed .note-box { border: none; border-bottom: 1px dotted #000; border-radius: 0; padding: 2px 0; font-size: 9.5px; }
 
       body.mode-fat #fatScreenUI { display: none !important; }
       body.mode-fat #fatPrintSheet { display: block !important; width: 100%; font-size: 8.5px; color: #000; }
@@ -985,113 +958,95 @@
       #fatPrintSheet .fx-sglb span{font-weight:400;font-size:7.5px}
       #fatPrintSheet .fx-sgdt{text-align:center;height:4.5mm;line-height:4.5mm;font-size:8.5px}
       #fatPrintSheet .fx-half{border:1.5px solid #000;padding:1mm;border-radius:1mm}
-
-      /* 1) ปรับสุกรพันธุ์ (ตอนพิมพ์): ตัดบรรทัดอัตโนมัติ ไม่ให้ล้นช่อง */
-      table.bp th,
-      table.bp td {
-        white-space: normal !important;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        line-height: 1.15;
-        padding: 1px 2px;
-      }
-      table.bp th { font-size: 8.5px; }
-      table.bp td.l { font-size: 9px; }
-      table.bp td.small,
-      table.bp td.l.small { font-size: 7.5px; line-height: 1.1; }
-      table.bp td.num { font-size: 10px; }
-
-      .bp-colL table.bp td { height: 6.1mm; }
-      .bp-colL table.bp th { height: 7.5mm; }
-
-      .bp-colR table.bp th { font-size: 8.5px; white-space: nowrap !important; }
-      .bp-colR table.bp td { white-space: nowrap !important; }
-      table.bp td.tot { font-size: 9px; line-height: 1.1; }
-
-      table.bp { border: 2px solid #000; }
-      .bp-colR table.bp th:nth-child(2n),
-      .bp-colR table.bp td:nth-child(2n) { border-right: 2px solid #000; }
-      table.bp thead tr:last-child th { border-bottom: 2px solid #000; }
-      .bp-colR table.bp tfoot td { border-top: 2px solid #000; }
-      table.bp tr.sumrow td { border-top: 2px solid #000; border-bottom: 2px solid #000; }
     }
 
     #breedPrintSheet { display: none; }
     @media print {
-      html { background: #fff !important; }
       body.mode-breed #breedApp > *:not(#breedPrintSheet) { display: none !important; }
-      body.mode-breed #breedPrintSheet { display: flex !important; flex-direction: column; width: 100%; height: 282mm; color: #000; font-size: 9.5px; overflow: hidden; }
-
-      .bp-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2px; }
-      .bp-head .co { font-size: 16px; font-weight: 800; }
-      .bp-head > span:last-child { font-size: 11px; }
-      .bp-sub { font-size: 12.5px; font-weight: 800; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1.5px solid #000; }
-      .bp-meta { display: flex; flex-wrap: wrap; gap: 3px 22px; font-size: 11px; margin-bottom: 5px; }
-      .bp-meta b { font-weight: 700; }
-
-      .bp-cols { display: grid; grid-template-columns: 1.7fr 1fr; gap: 5px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
-      .bp-colL, .bp-colR { display: flex; flex-direction: column; min-height: 0; }
-      .bp-fill { display: flex; min-height: 0; }
-      .bp-fill.g3, .bp-fill.g1 { flex: 0 0 auto; }
-      .bp-fill > table.bp { height: 100%; margin-bottom: 0; }
-      .bp-colL .bp-fill > table.bp { height: auto; }
-      .bp-colL .bp-lines { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-      .bp-colL .bp-lines .ln { flex: 1 1 0; min-height: 5.5mm; }
-      .bp-fill.gr { flex: 1 1 0; }
-      .bp-sec { font-size: 10px; font-weight: 800; margin: 4px 0 0 0; }
-      .bp-lines { margin-bottom: 3px; }
-      .bp-lines .ln { border-bottom: 1px solid #000; min-height: 6mm; font-size: 10px; padding: 1px 2px; line-height: 1.35; }
-      .bp-bottom { margin-top: auto; padding-top: 5px; }
-
-      #breedPrintSheet table.print-sign-tbl { border-collapse: separate; border-spacing: 5px 0; width: 100%; margin-top: 0; }
-      #breedPrintSheet table.print-sign-tbl td { padding: 3px 4px 4px 4px; }
-      #breedPrintSheet .ps-sig-area { height: 44px; }
-      #breedPrintSheet .ps-sig-area img { max-height: 42px; }
-      #breedPrintSheet .ps-role { font-size: 10.5px; }
-      #breedPrintSheet .ps-name { font-size: 9px; }
-      #breedPrintSheet .ps-date { font-size: 9.5px; }
-
-      table.bp { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4px; }
-      table.bp th, table.bp td { border: 1px solid #000; padding: 1px 3px; font-size: 9.5px; text-align: center; vertical-align: middle; overflow: hidden; }
-      table.bp th { background: #e5e7eb !important; font-weight: 800; font-size: 9px; line-height: 1.2; white-space: nowrap; padding: 2px 1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      table.bp td.l { text-align: left; font-weight: 600; padding-left: 4px; }
-      table.bp td.small { font-size: 8px; white-space: nowrap; }
-      table.bp td.num { font-size: 10.5px; font-weight: 700; }
-      table.bp tr.sumrow td { background: #f1f1f1 !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      table.bp td.tot { background: #e5e7eb !important; font-size: 10px; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      table.bp td.sow-on { background: #d1d5db !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-
-      /* จุดที่แก้ที่ 1: ยกเลิกการซ้อน @media print ชั้นในออก เพื่อให้ระบบ PDF (html2canvas) ดึงไปใช้ได้ถูกต้อง */
-      .bp-fill.g3 table.bp tbody tr td:nth-child(2) {
-        background: transparent !important;
-      }
-      .bp-fill.g3 table.bp tbody tr:nth-child(-n+4) td:nth-child(2),
-      .bp-fill.g3 table.bp tbody tr:nth-child(6) td:nth-child(2),
-      .bp-fill.g3 table.bp tbody tr:nth-child(7) td:nth-child(2),
-      .bp-fill.g3 table.bp tbody tr:nth-child(n+11):nth-child(-n+16) td:nth-child(2) {
-        background: #b8bcc2 !important;
+      body.mode-breed #breedPrintSheet {
+        height: 283mm; display: flex !important; flex-direction: column;
+        font-size: 9.5px; color: #0f172a; overflow: hidden;
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
-      .bp-fill.g3 table.bp tr.sumrow td { background: #f1f1f1 !important; }
 
-      .bp-note { border-bottom: 1px dotted #000; min-height: 13px; font-size: 9px; padding: 1px 2px; margin-bottom: 2px; }
-      .bp-legend { font-size: 8.5px; margin: 0 0 4px 0; }
-      .bp-legend i { display: inline-block; width: 10px; height: 8px; background: #d1d5db; border: 1px solid #000; vertical-align: middle; margin-right: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    }
-    @media print {
-      .bp-colL table.bp td:nth-child(5),
-      .bp-colL table.bp td:nth-child(6) {
-        white-space: normal !important;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        font-size: 7.5px;
-        line-height: 1.15;
-        vertical-align: top;
-        text-align: left;
-        padding: 1px 2px;
-      }
-      .bp-fill.g3 table.bp tbody tr td { height: 8mm; }
-      .bp-fill.g3 table.bp tbody tr.sumrow td { height: 6mm; }
+      /* ---------- หัวกระดาษ ---------- */
+      .bq-head { display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 2.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 5px; }
+      .bq-co { font-size: 10.5px; font-weight: 700; color: #475569; letter-spacing: .1px; }
+      .bq-title { font-size: 17px; font-weight: 800; line-height: 1.2; margin-top: 1px; }
+      .bq-date { border: 1.5px solid #0f172a; border-radius: 5px; padding: 2px 12px; text-align: center;
+        font-size: 8.5px; font-weight: 700; color: #475569; line-height: 1.3; }
+      .bq-date b { display: block; font-size: 13px; color: #0f172a; }
+
+      /* ---------- กล่องข้อมูลทั่วไป ---------- */
+      .bq-info { display: grid; grid-template-columns: repeat(6, 1fr);
+        border: 1.2px solid #0f172a; border-radius: 4px; margin-bottom: 6px; overflow: hidden; }
+      .bq-info > div { padding: 2px 7px 3px; border-right: .75px solid #94a3b8; min-height: 9mm; }
+      .bq-info > div:last-child { border-right: none; }
+      .bq-info .r2 { border-top: .75px solid #94a3b8; }
+      .bq-info .k { display: block; font-size: 7.5px; font-weight: 700; color: #64748b; }
+      .bq-info .v { display: block; font-size: 10.5px; font-weight: 700; min-height: 12px; }
+      .bq-cb { display: inline-block; width: 7px; height: 7px; border: 1px solid #0f172a;
+        border-radius: 1.5px; margin: 0 3px 0 0; vertical-align: -1px; }
+      .bq-cb.on { background: #0f172a; }
+      .bq-type { margin-right: 8px; white-space: nowrap; font-size: 9.5px; font-weight: 700; }
+
+      /* ---------- โครงหน้า ---------- */
+      .bq-cols { display: grid; grid-template-columns: 1.62fr 1fr; gap: 7px; flex: 1 1 auto; min-height: 0; }
+      .bq-colL, .bq-colR { display: flex; flex-direction: column; min-height: 0; }
+      .bq-bar { background: #1e293b !important; color: #fff; font-weight: 800; font-size: 9.5px;
+        padding: 2.5px 7px; border-radius: 3px 3px 0 0; letter-spacing: .1px; }
+      .bq-bar small { font-weight: 500; font-size: 8px; opacity: .85; margin-left: 6px; }
+      .bq-block { margin-bottom: 5px; }
+
+      /* ---------- ตาราง ---------- */
+      table.bq-t { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1.2px solid #0f172a; }
+      table.bq-t th, table.bq-t td { border: .75px solid #64748b; padding: 1px 3px; text-align: center;
+        vertical-align: middle; font-size: 9px; line-height: 1.15; overflow: hidden; }
+      table.bq-t th { background: #e2e8f0 !important; font-weight: 800; font-size: 8.5px; padding: 2px 2px; }
+      table.bq-t td.l { text-align: left; font-weight: 700; padding-left: 5px; }
+      table.bq-t td.l.sm { font-size: 8px; }
+      table.bq-t td.n { font-size: 10.5px; font-weight: 800; }
+      table.bq-t td.t { font-size: 7.5px; text-align: left; color: #334155; white-space: normal;
+        overflow-wrap: anywhere; word-break: break-word; line-height: 1.15; }
+      table.bq-t tbody tr:nth-child(even) td { background: #f8fafc; }
+      table.bq-t tr.sum td { background: #cbd5e1 !important; font-weight: 800; font-size: 10px;
+        border-top: 1.5px solid #0f172a; border-bottom: 1.5px solid #0f172a; }
+      table.bq-t.pig tbody td { height: 6.4mm; }
+      table.bq-t.pig tbody tr.sum td { height: 6.8mm; }
+      table.bq-t.feed tbody td { height: 6mm; }
+
+      /* ---------- บรรทัดหมายเหตุ ---------- */
+      .bq-note { border: .75px solid #94a3b8; border-radius: 0 0 3px 3px; padding: 0 6px 1px; margin-top: -1px; }
+      .bq-note-t { font-size: 8px; font-weight: 800; color: #475569; padding-top: 2px; }
+      .bq-note .ln { border-bottom: .75px dotted #475569; height: 5.4mm; line-height: 5.4mm;
+        font-size: 9.5px; overflow: hidden; white-space: nowrap; }
+      .bq-note .ln:last-child { border-bottom: none; }
+
+      /* ---------- ตารางคอก ---------- */
+      .bq-legend { font-size: 8px; color: #475569; margin-bottom: 3px; display: flex; align-items: center; gap: 4px; }
+      .bq-legend i { display: inline-block; width: 11px; height: 8px; background: #94a3b8; border: 1px solid #0f172a; }
+      .bq-penwrap { flex: 1 1 auto; display: flex; min-height: 0; }
+      table.bq-pen { height: 100%; }
+      table.bq-pen th, table.bq-pen td { font-size: 8.5px; padding: 0 2px; }
+      table.bq-pen th.grp { background: #475569 !important; color: #fff; font-size: 9px; letter-spacing: .3px; }
+      table.bq-pen td.no { background: #f1f5f9 !important; font-weight: 700; color: #475569; width: 11%; }
+      table.bq-pen td.no.sow { background: #94a3b8 !important; color: #000; font-weight: 800; }
+      table.bq-pen td.v { font-weight: 800; font-size: 9.5px; }
+      table.bq-pen tbody tr:nth-child(even) td.v { background: #f8fafc; }
+      table.bq-pen th:nth-child(2n), table.bq-pen td:nth-child(2n) { border-right: 1.6px solid #0f172a; }
+      table.bq-pen tfoot td { background: #cbd5e1 !important; font-weight: 800; font-size: 9px;
+        border-top: 1.6px solid #0f172a; height: 8mm; }
+
+      /* ---------- ลายเซ็น / ท้ายกระดาษ ---------- */
+      .bq-foot { margin-top: auto; padding-top: 6px; }
+      .bq-foot .bq-bar { margin-bottom: 3px; border-radius: 3px; }
+      #breedPrintSheet table.print-sign-tbl { border-collapse: separate; border-spacing: 5px 0; }
+      #breedPrintSheet table.print-sign-tbl td { border: 1px solid #0f172a !important; border-radius: 3px;
+        padding: 3px 4px 4px; }
+      #breedPrintSheet .ps-sig-area { height: 42px; }
+      #breedPrintSheet .ps-sig-area img { max-height: 40px; }
+      .bq-stamp { text-align: right; font-size: 7px; color: #94a3b8; margin-top: 3px; }
     }
   </style>
 </head>
@@ -1309,7 +1264,6 @@
   </div>
 
   <div id="breedPrintSheet"></div>
-  <div class="print-sign-wrap" id="breedPrintSignWrap"></div>
 
   <div class="card tab-pane" id="tabSign">
     <div class="section-title">
@@ -2719,7 +2673,6 @@
     const grid = document.getElementById('breedSignGrid');
     if (!grid) return;
     renderSignCardsInto(grid, 'breed', state.signatures);
-    renderBreedPrintSignBox();
   }
 
   function renderBreedPrintSheet() {
@@ -2729,10 +2682,11 @@
     const pd = state.pigData || {};
     const pf = getPromoteFarmDisplay(h);
     const isFarm = isFarmSelected(pf);
-    const types = [h.typeF ? 'เล้าคลอด (F)' : '', h.typeM ? 'เล้าพักผสม (M)' : '', h.typeRI ? 'เล้าเตรียมทดแทน (R/I)' : ''].filter(Boolean).join(' / ');
+    const isF = !h.typeM && !h.typeRI;
     const nv = v => (v === '' || v === undefined || v === null) ? '' : Number(v);
     const fd = d => d === '' ? '' : (d > 0 ? '+' + d : d);
     const calc = (a, b) => (a === '' && b === '') ? '' : ((Number(a) || 0) - (Number(b) || 0));
+    const cb = (on, txt) => `<span class="bq-type"><i class="bq-cb${on ? ' on' : ''}"></i>${txt}</span>`;
 
     const spec = [
       { key: 'pigletA', label: 'ลูกสุกร แถว A', c: 'คลอด', d: 'รายงานคลอด' },
@@ -2741,7 +2695,7 @@
       { key: 'pigletD', label: 'ลูกสุกร แถว D', c: 'จับออก', d: 'ใบขออนุมัติฯ' },
       { sum: 'piglet', keys: ['pigletA','pigletB','pigletC','pigletD'], label: 'รวมลูกสุกร' },
       { key: 'boar', label: 'พ่อพันธุ์', c: 'รับเข้า', d: 'ใบเคลื่อนย้ายฯ' },
-      { key: 'boarRep', label: 'พ่อพันธุ์เตรียมทดแทน', c: 'โอนออก', d: 'ใบโอนย้าย' },
+      { key: 'boarRep', label: 'พ่อพันธุ์เตรียมทดแทน', small: true, c: 'โอนออก', d: 'ใบโอนย้าย' },
       { label: '', c: 'คัดทิ้ง', d: 'ใบขออนุมัติฯ' },
       { label: '', c: 'ตาย', d: '' },
       { sum: 'boar', keys: ['boar','boarRep'], label: 'รวมพ่อพันธุ์' },
@@ -2761,20 +2715,19 @@
         let tot = 0, has = false;
         r.keys.forEach(k => { const v = (pd[k] || {}).counted; if (v !== '' && v !== undefined) { tot += Number(v) || 0; has = true; } });
         const pro = nv(g.pigpro), cnt = has ? tot : '';
-        leftRows += `<tr class="sumrow"><td class="l">${escapeHtml(r.label)}</td><td class="num">${pro}</td><td class="num">${cnt}</td><td class="num">${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+        leftRows += `<tr class="sum"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       } else {
         const d = r.key ? (pd[r.key] || {}) : {};
-        const cnt = nv(d.counted);
-        leftRows += `<tr><td class="l${r.small ? ' small' : ''}">${escapeHtml(r.label)}</td><td class="num"></td><td class="num">${cnt}</td><td class="num"></td><td class="small">${escapeHtml(r.c || '')}</td><td></td><td class="l small">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
+        leftRows += `<tr><td class="l${r.small ? ' sm' : ''}">${escapeHtml(r.label)}</td><td></td><td class="n">${nv(d.counted)}</td><td></td><td class="t">${escapeHtml(r.c || '')}</td><td></td><td class="t">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
       }
     });
 
-    const COLG = '<colgroup><col style="width:17%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:11%"><col style="width:11%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col style="width:7%"></colgroup>';
+    const COLG = '<colgroup><col style="width:17%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col style="width:8%"></colgroup>';
     const FEED_ITEMS = ['ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า', ''];
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
       const rp = nv(f.report), ct = nv(f.counted);
-      feedRows += `<tr><td class="num">${escapeHtml(f.code || '')}</td><td class="num">${rp}</td><td class="num">${ct}</td><td class="num">${fd(calc(rp, ct))}</td><td>${escapeHtml(f.causeIn || '')}</td><td>${escapeHtml(f.causeOut || '')}</td><td class="l small">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
+      feedRows += `<tr><td class="n">${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${fd(calc(rp, ct))}</td><td class="t">${escapeHtml(f.causeIn || '')}</td><td class="t">${escapeHtml(f.causeOut || '')}</td><td class="t">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
     });
 
     const pigLines = [];
@@ -2792,10 +2745,9 @@
       return o;
     };
 
-    const isF = !h.typeM && !h.typeRI;
     const cols = ['A', 'B', 'C', 'D'];
-    let penRows = '';
     const tot = { A: [0, 0], B: [0, 0], C: [0, 0], D: [0, 0] };
+    let penRows = '';
     for (let i = 0; i < PEN_COUNT; i++) {
       let tr = '<tr>';
       cols.forEach(c => {
@@ -2803,63 +2755,69 @@
         const v = state.grid[c][i];
         if (sow) tot[c][0] += 1;
         tot[c][1] += Number(v) || 0;
-        tr += `<td class="${sow ? 'sow-on' : ''}" style="font-size:9.5px;font-weight:700;">${i + 1}</td><td class="num">${escapeHtml(v)}</td>`;
+        tr += `<td class="no${sow ? ' sow' : ''}">${c}${i + 1}</td><td class="v">${escapeHtml(v)}</td>`;
       });
       penRows += tr + '</tr>';
     }
     let totRow = '<tr>';
     cols.forEach(c => {
-      totRow += `<td class="tot">รวม ${c}${isF ? `<br><span style="font-size:6px;">แม่ ${tot[c][0]}</span>` : ''}</td><td class="tot">${tot[c][1]}</td>`;
+      totRow += `<td>รวม ${c}${isF ? `<br><span style="font-size:7px;font-weight:600;">แม่ ${tot[c][0]}</span>` : ''}</td><td>${tot[c][1]}</td>`;
     });
     totRow += '</tr>';
+    const penTitle = h.typeRI ? 'จำนวนแม่พันธุ์เตรียมทดแทนรายคอก' : (h.typeM ? 'จำนวนสุกรรายคอก' : 'จำนวนลูกสุกรรายคอก');
 
     el.innerHTML = `
-      <div class="bp-head">
-        <span class="co">บริษัท ซีพีเอฟ (ประเทศไทย) จำกัด (มหาชน)</span>
-        <span><b>วันที่:</b> ${escapeHtml(formatDateSlash(h.date))}</span>
+      <div class="bq-head">
+        <div>
+          <div class="bq-co">บริษัท ซีพีเอฟ (ประเทศไทย) จำกัด (มหาชน)</div>
+          <div class="bq-title">รายงานการตรวจนับสินค้าระหว่างผลิตสุกรพันธุ์</div>
+        </div>
+        <div class="bq-date">วันที่ตรวจนับ<b>${escapeHtml(formatDateSlash(h.date))}</b></div>
       </div>
-      <div class="bp-sub">รายงานการตรวจนับสินค้าระหว่างผลิตสุกรพันธุ์</div>
-      <div class="bp-meta">
-        <span><b>เล้าที่:</b> ${escapeHtml(h.barnName || '')}</span>
-        <span><b>ประเภท:</b> ${escapeHtml(types)}</span>
-        <span><b>โครงการ/ฟาร์ม:</b> ${escapeHtml(pf)}</span>
-        ${isFarm ? '' : `<span><b>เกษตรกร:</b> ${escapeHtml(h.farmerName || '')}</span><span><b>C.V.:</b> ${escapeHtml(h.cv || '')}</span>`}
+
+      <div class="bq-info">
+        <div style="grid-column: span 2;"><span class="k">เล้าที่</span><span class="v">${escapeHtml(h.barnName || '')}</span></div>
+        <div style="grid-column: span 4;"><span class="k">ประเภทเล้า</span><span class="v">${cb(h.typeF, 'เล้าคลอด (F)')}${cb(h.typeM, 'เล้าพักผสม (M)')}${cb(h.typeRI, 'เล้าเตรียมทดแทน (R/I)')}</span></div>
+        <div class="r2" style="grid-column: span ${isFarm ? 6 : 3};"><span class="k">โครงการส่งเสริม / ฟาร์ม</span><span class="v">${escapeHtml(pf)}</span></div>
+        ${isFarm ? '' : `<div class="r2" style="grid-column: span 2;"><span class="k">ชื่อเกษตรกร</span><span class="v">${escapeHtml(h.farmerName || '')}</span></div>
+        <div class="r2" style="grid-column: span 1;"><span class="k">C.V.</span><span class="v">${escapeHtml(h.cv || '')}</span></div>`}
       </div>
-      <div class="bp-cols">
-        <div class="bp-colL">
-          <div class="bp-fill g3">
-            <table class="bp">
+
+      <div class="bq-cols">
+        <div class="bq-colL">
+          <div class="bq-block">
+            <div class="bq-bar">สรุปการตรวจนับสุกรคงเหลือ</div>
+            <table class="bq-t pig">
               ${COLG}
               <thead>
-                <tr><th>ชนิด</th><th>รายงาน PigPro</th><th>ตรวจนับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่เอกสาร</th><th>วันที่</th></tr>
+                <tr><th>ชนิด</th><th>รายงาน<br>PigPro</th><th>ตรวจ<br>นับได้</th><th>ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th>รายการ</th><th>ชื่อ<br>เอกสาร</th><th>เลขที่<br>เอกสาร</th><th>วันที่</th></tr>
               </thead>
               <tbody>${leftRows}</tbody>
             </table>
+            <div class="bq-note"><div class="bq-note-t">หมายเหตุ / ระบุสาเหตุผลต่าง (สุกร)</div>${mkLines(pigLines, 3)}</div>
           </div>
-          <div class="bp-sec">หมายเหตุ / ระบุสาเหตุผลต่าง (สุกร)</div>
-          <div class="bp-lines">${mkLines(pigLines, 3)}</div>
 
-          <div class="bp-fill g1">
-            <table class="bp">
+          <div class="bq-block">
+            <div class="bq-bar">การตรวจนับอาหารคงเหลือ</div>
+            <table class="bq-t feed">
               ${COLG}
               <thead>
-                <tr><th colspan="4">การตรวจนับอาหารคงเหลือ</th><th colspan="2">สาเหตุผลต่าง</th><th colspan="4"></th></tr>
-                <tr><th>เบอร์</th><th>รายงาน</th><th>นับได้</th><th>ผลต่าง</th><th>รับเข้า</th><th>ใช้ไป</th><th>รายการ</th><th>ชื่อเอกสาร</th><th>เลขที่เอกสาร</th><th>วันที่</th></tr>
+                <tr><th rowspan="2">เบอร์</th><th rowspan="2">รายงาน</th><th rowspan="2">นับได้</th><th rowspan="2">ผลต่าง</th><th colspan="2">สาเหตุผลต่าง</th><th rowspan="2">รายการ</th><th rowspan="2">ชื่อ<br>เอกสาร</th><th rowspan="2">เลขที่<br>เอกสาร</th><th rowspan="2">วันที่</th></tr>
+                <tr><th>รับเข้า</th><th>ใช้ไป</th></tr>
               </thead>
               <tbody>${feedRows}</tbody>
             </table>
+            <div class="bq-note"><div class="bq-note-t">หมายเหตุ (อาหาร)</div>${mkLines(feedLines, 2)}</div>
           </div>
-          <div class="bp-sec">หมายเหตุ (อาหาร)</div>
-          <div class="bp-lines">${mkLines(feedLines, 3)}</div>
         </div>
 
-        <div class="bp-colR">
-          ${isF ? '<div class="bp-legend"><i></i>เลขคอกที่ไฮไลท์สีเทา = มีแม่พันธุ์ในคอก (ไม่ไฮไลท์ = ไม่มีแม่)</div>' : ''}
-          <div class="bp-fill gr">
-            <table class="bp">
+        <div class="bq-colR">
+          <div class="bq-bar">${penTitle}<small>แถว A – D</small></div>
+          ${isF ? '<div class="bq-legend" style="margin-top:3px;"><i></i>เลขคอกไฮไลท์เทา = มีแม่พันธุ์ในคอก</div>' : ''}
+          <div class="bq-penwrap">
+            <table class="bq-t bq-pen">
               <thead>
-                <tr><th colspan="8">แม่พันธุ์เล้าเตรียมทดแทน / ลูกเล้าคลอด</th></tr>
-                <tr><th>A</th><th>จ.น.ตัว</th><th>B</th><th>จ.น.ตัว</th><th>C</th><th>จ.น.ตัว</th><th>D</th><th>จ.น.ตัว</th></tr>
+                <tr><th class="grp" colspan="2">แถว A</th><th class="grp" colspan="2">แถว B</th><th class="grp" colspan="2">แถว C</th><th class="grp" colspan="2">แถว D</th></tr>
               </thead>
               <tbody>${penRows}</tbody>
               <tfoot>${totRow}</tfoot>
@@ -2867,14 +2825,13 @@
           </div>
         </div>
       </div>
-      <div class="bp-bottom">${buildPrintSignTableHtml(state.signatures, h.date)}</div>
-    `;
-  }
 
-  function renderBreedPrintSignBox() {
-    const wrap = document.getElementById('breedPrintSignWrap');
-    if (!wrap) return;
-    wrap.innerHTML = buildPrintSignTableHtml(state.signatures, state.header.date);
+      <div class="bq-foot">
+        <div class="bq-bar">ลงนามรับทราบผลการตรวจนับ</div>
+        ${buildPrintSignTableHtml(state.signatures, h.date)}
+        <div class="bq-stamp">พิมพ์เมื่อ ${escapeHtml(formatNowThai())}</div>
+      </div>
+    `;
   }
 
   function renderSavedReports() {
@@ -4318,7 +4275,7 @@
 
       const card = document.createElement('div');
       card.className = 'sign-card' + (isSigned ? ' signed' : '');
-card.innerHTML = `
+      card.innerHTML = `
         <div class="sign-card-head">
           <span>${escapeHtml(r.label)}</span>
           <span class="sign-role-badge">${isSigned ? '✅ เซ็นแล้ว' : '⏳ รอลงนาม'}</span>
@@ -4352,8 +4309,7 @@ card.innerHTML = `
         </button>
       `).join('');
     } else quickWrap.style.display = 'none';
-
-    if (currentUser) {
+if (currentUser) {
       document.getElementById('login_username').value = currentUser.name;
       document.getElementById('login_role').value = currentUser.role;
     }
