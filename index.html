@@ -2688,16 +2688,15 @@
     const calc = (a, b) => (a === '' && b === '') ? '' : ((Number(a) || 0) - (Number(b) || 0));
 
     const spec = [
-      { key: 'pigletA', label: 'ลูกสุกร แถว A', c: 'คงที่', d: 'รับจากเล้าคลอด' },
-      { key: 'pigletB', label: 'ลูกสุกร แถว B', c: 'คงที่', d: 'รับจากเล้าคลอด' },
-      { key: 'pigletC', label: 'ลูกสุกร แถว C', c: 'ตาย', d: 'โอนไปขาย' },
-      { key: 'pigletD', label: 'ลูกสุกร แถว D', c: 'รับยก', d: 'โอนออก/ย้าย' },
+      { key: 'pigletA', label: 'ลูกสุกร แถว A', c: 'คลอด', d: 'รายงานคลอด' },
+      { key: 'pigletB', label: 'ลูกสุกร แถว B', c: 'คัดทิ้ง', d: 'ใบเคลื่อนย้ายฯ' },
+      { key: 'pigletC', label: 'ลูกสุกร แถว C', c: 'ตาย', d: 'ใบโอนย้าย' },
+      { key: 'pigletD', label: 'ลูกสุกร แถว D', c: 'จับออก', d: 'ใบขออนุมัติฯ' },
       { sum: 'piglet', keys: ['pigletA','pigletB','pigletC','pigletD'], label: 'รวมลูกสุกร' },
       { key: 'boar', label: 'พ่อพันธุ์', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
-      { label: '', c: 'โอนออก', d: 'โอนไปขาย' },
+      { key: 'boarRep', label: 'พ่อพันธุ์เตรียมทดแทน', c: 'โอนออก', d: 'โอนไปขาย' },
       { label: '', c: 'คัดทิ้ง', d: 'โอนออก/ย้าย' },
       { label: '', c: 'ตาย', d: 'ใบอนุมัติฯ' },
-      { key: 'boarRep', label: 'พ่อพันธุ์เตรียมทดแทน', small: true, c: '', d: '' },
       { sum: 'boar', keys: ['boar','boarRep'], label: 'รวมพ่อพันธุ์' },
       { key: 'sow1', label: 'แม่ซองยืน แถว 1', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
       { key: 'sow2', label: 'แม่ซองยืน แถว 2', c: 'โอนออก', d: 'โอนไปขาย' },
