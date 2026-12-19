@@ -1,6 +1,3 @@
-นี่คือโค้ดทั้งหมดของระบบตรวจนับสุกรพันธุ์และสุกรขุน ที่รวมการปรับแต่งทุกส่วนตามที่คุณต้องการไว้ครบถ้วนในไฟล์เดียวครับ (คุณสามารถคัดลอกโค้ดทั้งหมดนี้ไปบันทึกเป็นไฟล์ `.html` เช่น `index.html` แล้วเปิดใช้งานผ่านเบราว์เซอร์ได้เลยครับ):
-
-```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -422,7 +419,7 @@
     .diff-zero { color: var(--success); }
     .diff-nonzero { color: var(--danger); background: #fef2f2; }
 
-    /* Mobile Cards / หน้าจอคอมพิวเตอร์แบบการ์ด */
+    /* Mobile Cards / หน้าจอคอมพิวเตอร์แบบการ์ดทำงานทุกขนาดจอ */
     @media screen {
       table.mobile-cards thead { display: none; }
       table.mobile-cards, table.mobile-cards tbody { display: block; width: 100%; }
@@ -4486,11 +4483,11 @@
     reader.readAsDataURL(file);
   }
 
-  function uploadSignImage(mode, roleKey, fileInput) {
+function uploadSignImage(mode, roleKey, fileInput) {
     const file = fileInput.files[0];
     fileInput.value = '';
     if (!file) return;
-	readImageDownscaled(file, 500, function (dataUrl) {
+    readImageDownscaled(file, 500, function (dataUrl) {
       const targetState = mode === 'breed' ? state : fatState;
       const slot = sigHolder(mode, roleKey);
       slot.img = dataUrl;
@@ -4874,5 +4871,3 @@
     try { fn(); } catch (e) { console.error('init error in ' + fn.name, e); }
   });
 </script>
-</body>
-</html>
