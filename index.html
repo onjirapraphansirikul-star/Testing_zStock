@@ -2283,17 +2283,20 @@
   function causesText(list) {
     return (list || []).filter(c => c.type).map(c => c.qty ? `${c.type} ${c.qty}` : c.type).join(', ');
   }
-  function adjDiff(rep, cnt, causes) {
-    const has = rep !== '' || cnt !== '' || (causes || []).some(c => c.qty !== '' && c.qty !== undefined);
-    if (!has) return '';
-    return Math.round(((Number(rep) || 0) + causesSum(causes) - (Number(cnt) || 0)) * 10000) / 10000;
+  function adjDiff(rep, cnt) {            // ผลต่าง = รายงาน − นับได้ (ไม่รวมสาเหตุ)
+    if (rep === '' && cnt === '') return '';
+    return Math.round(((Number(rep) || 0) - (Number(cnt) || 0)) * 10000) / 10000;
   }
   function diffHtml(rep, cnt, causes) {
-    const d = adjDiff(rep, cnt, causes);
+    const d = adjDiff(rep, cnt);
     if (d === '') return { d, html: '' };
-    const r = Number(rep) || 0, cs = causesSum(causes), c = Number(cnt) || 0;
+    const r = Number(rep) || 0, c = Number(cnt) || 0, cs = causesSum(causes);
+    const hasCause = (causes || []).some(x => x.qty !== '' && x.qty !== undefined);
     const exp = Math.round((r + cs) * 10000) / 10000;
-    return { d, html: `<span class="diff-exp">${r} ${cs < 0 ? '−' : '+'} ${Math.abs(cs)} (สาเหตุ) = ${exp} · นับได้ ${c}</span>${d > 0 ? '+' + d : d}` };
+    const sum = hasCause
+      ? `<span class="diff-exp">สรุปหลังปรับสาเหตุ: ${r} ${cs < 0 ? '−' : '+'} ${Math.abs(cs)} = ${exp} − นับได้ ${c} = ${Math.round((exp - c) * 10000) / 10000}</span>`
+      : '';
+    return { d, html: sum + (d > 0 ? '+' + d : d) };
   }
 
   function causeTarget(ctx) {
