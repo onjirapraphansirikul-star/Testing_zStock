@@ -987,7 +987,22 @@
       #fatPrintSheet .fx-sglb{text-align:center;font-weight:700;border-top:1px solid #000;padding:1px 0}
       #fatPrintSheet .fx-sglb span{font-weight:400;font-size:7.5px}
       #fatPrintSheet .fx-sgdt{text-align:center;height:4.5mm;line-height:4.5mm}
-    }
+      /* ขอบนอกหนาของทุกตาราง */
+      table.bp { border: 2px solid #000; }
+      
+      /* เส้นหนาแบ่งกลุ่ม A|B|C|D ในตารางคอก (ทุก 2 คอลัมน์) */
+      .bp-colR table.bp th:nth-child(2n),
+      .bp-colR table.bp td:nth-child(2n) { border-right: 2px solid #000; }
+      
+      /* เส้นหนาใต้หัวตาราง */
+      table.bp thead tr:last-child th { border-bottom: 2px solid #000; }
+      
+      /* เส้นหนาเหนือแถวรวมล่างสุด */
+      .bp-colR table.bp tfoot td { border-top: 2px solid #000; }
+      
+      /* เส้นหนาใต้แถวรวม ในตารางสรุปสุกร (รวมลูกสุกร/พ่อพันธุ์/แม่พันธุ์) */
+      table.bp tr.sumrow td { border-top: 2px solid #000; border-bottom: 2px solid #000; }
+          }
 
     #breedPrintSheet { display: none; }
     @media print {
@@ -2756,7 +2771,7 @@
         const v = state.grid[c][i];
         if (sow) tot[c][0] += 1;
         tot[c][1] += Number(v) || 0;
-        tr += `<td class="${sow ? 'sow-on' : ''}" style="font-size:9.5px;font-weight:700;">${c}${i + 1}</td><td class="num">${escapeHtml(v)}</td>`;
+        tr += `<td class="${sow ? 'sow-on' : ''}" style="font-size:9.5px;font-weight:700;">${i + 1}</td><td class="num">${escapeHtml(v)}</td>`;
       });
       penRows += tr + '</tr>';
     }
@@ -2811,9 +2826,8 @@
           <div class="bp-fill gr">
             <table class="bp">
               <thead>
-                <tr><th colspan="8">แม่พันธุ์เล้าเตียมทดแทน / ลูกเล้าคลอด</th></tr>
-                <tr><th colspan="2">A</th><th colspan="2">B</th><th colspan="2">C</th><th colspan="2">D</th></tr>
-                <tr><th>A</th><th>จ.น.</th><th>B</th><th>จ.น.</th><th>C</th><th>จ.น.</th><th>D</th><th>จ.น.</th></tr>
+                <tr><th colspan="8">แม่พันธุ์เล้าเตรียมทดแทน / ลูกเล้าคลอด</th></tr>
+                <tr><th>A</th><th>จ.น.ตัว</th><th>B</th><th>จ.น.ตัว</th><th>C</th><th>จ.น.ตัว</th><th>D</th><th>จ.น.ตัว</th></tr>
               </thead>
               <tbody>${penRows}</tbody>
               <tfoot>${totRow}</tfoot>
