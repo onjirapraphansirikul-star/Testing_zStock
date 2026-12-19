@@ -959,91 +959,89 @@
 
     #breedPrintSheet { display: none; }
     @media print {
-      body.mode-breed #breedApp > *:not(#breedPrintSheet) { display: none !important; }
-      body.mode-breed #breedPrintSheet {
-        height: 283mm; display: flex !important; flex-direction: column;
-        font-size: 9.5px; color: #0f172a; overflow: hidden;
-        -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      }
+  body.mode-breed #breedPrintSheet {
+    height: 283mm; display: flex !important; flex-direction: column;
+    font-size: 9.5px; color: #000; overflow: hidden;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
 
-      /* ---------- หัวกระดาษ ---------- */
-      .bq-head { display: flex; justify-content: space-between; align-items: center;
-        border-bottom: 2.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 5px; }
-      .bq-co { font-size: 10.5px; font-weight: 700; color: #475569; letter-spacing: .1px; }
-      .bq-title { font-size: 17px; font-weight: 800; line-height: 1.2; margin-top: 1px; }
-      .bq-date { border: 1.5px solid #0f172a; border-radius: 5px; padding: 2px 12px; text-align: center;
-        font-size: 8.5px; font-weight: 700; color: #475569; line-height: 1.3; }
-      .bq-date b { display: block; font-size: 13px; color: #0f172a; }
+  /* ---------- หัวกระดาษ ---------- */
+  .bq-head { display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2.5px solid #000; padding-bottom: 4px; margin-bottom: 5px; }
+  .bq-co { font-size: 10.5px; font-weight: 700; color: #444; letter-spacing: .1px; }
+  .bq-title { font-size: 17px; font-weight: 800; line-height: 1.2; margin-top: 1px; }
+  .bq-date { border: 1.5px solid #000; border-radius: 5px; padding: 2px 12px; text-align: center;
+    font-size: 8.5px; font-weight: 700; color: #444; line-height: 1.3; }
+  .bq-date b { display: block; font-size: 13px; color: #000; }
 
-      /* ---------- กล่องข้อมูลทั่วไป ---------- */
-      .bq-info { display: grid; grid-template-columns: repeat(6, 1fr);
-        border: 1.2px solid #0f172a; border-radius: 4px; margin-bottom: 6px; overflow: hidden; }
-      .bq-info > div { padding: 2px 7px 3px; border-right: .75px solid #94a3b8; min-height: 9mm; }
-      .bq-info > div:last-child { border-right: none; }
-      .bq-info .r2 { border-top: .75px solid #94a3b8; }
-      .bq-info .k { display: block; font-size: 7.5px; font-weight: 700; color: #64748b; }
-      .bq-info .v { display: block; font-size: 10.5px; font-weight: 700; min-height: 12px; }
-      .bq-cb { display: inline-block; width: 7px; height: 7px; border: 1px solid #0f172a;
-        border-radius: 1.5px; margin: 0 3px 0 0; vertical-align: -1px; }
-      .bq-cb.on { background: #0f172a; }
-      .bq-type { margin-right: 8px; white-space: nowrap; font-size: 9.5px; font-weight: 700; }
+  /* ---------- กล่องข้อมูลทั่วไป ---------- */
+  .bq-info { display: grid; grid-template-columns: repeat(6, 1fr);
+    border: 1.2px solid #000; border-radius: 4px; margin-bottom: 6px; overflow: hidden; }
+  .bq-info > div { padding: 2px 7px 3px; border-right: .75px solid #a3a3a3; min-height: 9mm; }
+  .bq-info > div:last-child { border-right: none; }
+  .bq-info .r2 { border-top: .75px solid #a3a3a3; }
+  .bq-info .k { display: block; font-size: 7.5px; font-weight: 700; color: #555; }
+  .bq-info .v { display: block; font-size: 10.5px; font-weight: 700; min-height: 12px; }
+  .bq-cb { display: inline-block; width: 7px; height: 7px; border: 1px solid #000;
+    border-radius: 1.5px; margin: 0 3px 0 0; vertical-align: -1px; }
+  .bq-cb.on { background: #000; }
+  .bq-type { margin-right: 8px; white-space: nowrap; font-size: 9.5px; font-weight: 700; }
 
-      /* ---------- โครงหน้า ---------- */
-      .bq-cols { display: grid; grid-template-columns: 1.62fr 1fr; gap: 7px; flex: 1 1 auto; min-height: 0; }
-      .bq-colL, .bq-colR { display: flex; flex-direction: column; min-height: 0; }
-      .bq-bar { background: #1e293b !important; color: #fff; font-weight: 800; font-size: 9.5px;
-        padding: 2.5px 7px; border-radius: 3px 3px 0 0; letter-spacing: .1px; }
-      .bq-bar small { font-weight: 500; font-size: 8px; opacity: .85; margin-left: 6px; }
-      .bq-block { margin-bottom: 5px; }
+  /* ---------- โครงหน้า ---------- */
+  .bq-cols { display: grid; grid-template-columns: 1.62fr 1fr; gap: 7px; flex: 1 1 auto; min-height: 0; }
+  .bq-colL, .bq-colR { display: flex; flex-direction: column; min-height: 0; }
+  .bq-bar { background: #d4d4d4 !important; color: #000; font-weight: 800; font-size: 9.5px;
+    padding: 2.5px 7px; border: 1.2px solid #000; border-bottom: none; border-radius: 3px 3px 0 0; letter-spacing: .1px; }
+  .bq-bar small { font-weight: 500; font-size: 8px; opacity: .85; margin-left: 6px; }
+  .bq-block { margin-bottom: 5px; }
 
-      /* ---------- ตาราง ---------- */
-      table.bq-t { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1.2px solid #0f172a; }
-      table.bq-t th, table.bq-t td { border: .75px solid #64748b; padding: 1px 3px; text-align: center;
-        vertical-align: middle; font-size: 9px; line-height: 1.15; overflow: hidden; }
-      table.bq-t th { background: #e2e8f0 !important; font-weight: 800; font-size: 8.5px; padding: 2px 2px; }
-      table.bq-t td.l { text-align: left; font-weight: 700; padding-left: 5px; }
-      table.bq-t td.l.sm { font-size: 8px; }
-      table.bq-t td.n { font-size: 10.5px; font-weight: 800; }
-      table.bq-t td.t { font-size: 7.5px; text-align: left; color: #334155; white-space: normal;
-        overflow-wrap: anywhere; word-break: break-word; line-height: 1.15; }
-      table.bq-t tbody tr:nth-child(even) td { background: #f8fafc; }
-      table.bq-t tr.sum td { background: #cbd5e1 !important; font-weight: 800; font-size: 10px;
-        border-top: 1.5px solid #0f172a; border-bottom: 1.5px solid #0f172a; }
-      table.bq-t.pig tbody td { height: 6.4mm; }
-      table.bq-t.pig tbody tr.sum td { height: 6.8mm; }
-      table.bq-t.feed tbody td { height: 6mm; }
+  /* ---------- ตาราง ---------- */
+  table.bq-t { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1.2px solid #000; }
+  table.bq-t th, table.bq-t td { border: .75px solid #555; padding: 1px 3px; text-align: center;
+    vertical-align: middle; font-size: 9px; line-height: 1.15; overflow: hidden; }
+  table.bq-t th { background: #e5e5e5 !important; font-weight: 800; font-size: 8.5px; padding: 2px 2px; }
+  table.bq-t td.l { text-align: left; font-weight: 700; padding-left: 5px; }
+  table.bq-t td.l.sm { font-size: 8px; }
+  table.bq-t td.n { font-size: 10.5px; font-weight: 800; }
+  table.bq-t td.t { font-size: 7.5px; text-align: left; color: #333; white-space: normal;
+    overflow-wrap: anywhere; word-break: break-word; line-height: 1.15; }
+  table.bq-t tbody tr:nth-child(even) td { background: #f6f6f6; }
+  table.bq-t tr.sum td { background: #d4d4d4 !important; font-weight: 800; font-size: 10px;
+    border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; }
+  table.bq-t.pig tbody td { height: 6.4mm; }
+  table.bq-t.pig tbody tr.sum td { height: 6.8mm; }
+  table.bq-t.feed tbody td { height: 6mm; }
 
-      /* ---------- บรรทัดหมายเหตุ ---------- */
-      .bq-note { border: .75px solid #94a3b8; border-radius: 0 0 3px 3px; padding: 0 6px 1px; margin-top: -1px; }
-      .bq-note-t { font-size: 8px; font-weight: 800; color: #475569; padding-top: 2px; }
-      .bq-note .ln { border-bottom: .75px dotted #475569; height: 5.4mm; line-height: 5.4mm;
-        font-size: 9.5px; overflow: hidden; white-space: nowrap; }
-      .bq-note .ln:last-child { border-bottom: none; }
+  /* ---------- บรรทัดหมายเหตุ ---------- */
+  .bq-note { border: .75px solid #a3a3a3; border-radius: 0 0 3px 3px; padding: 0 6px 1px; margin-top: -1px; }
+  .bq-note-t { font-size: 8px; font-weight: 800; color: #444; padding-top: 2px; }
+  .bq-note .ln { border-bottom: .75px dotted #444; height: 5.4mm; line-height: 5.4mm;
+    font-size: 9.5px; overflow: hidden; white-space: nowrap; }
+  .bq-note .ln:last-child { border-bottom: none; }
 
-      /* ---------- ตารางคอก ---------- */
-      .bq-legend { font-size: 8px; color: #475569; margin-bottom: 3px; display: flex; align-items: center; gap: 4px; }
-      .bq-legend i { display: inline-block; width: 11px; height: 8px; background: #94a3b8; border: 1px solid #0f172a; }
-      .bq-penwrap { flex: 1 1 auto; display: flex; min-height: 0; }
-      table.bq-pen { height: 100%; }
-      table.bq-pen th, table.bq-pen td { font-size: 8.5px; padding: 0 2px; }
-      table.bq-pen th.grp { background: #475569 !important; color: #fff; font-size: 9px; letter-spacing: .3px; }
-      table.bq-pen td.no { background: #f1f5f9 !important; font-weight: 700; color: #475569; width: 11%; }
-      table.bq-pen td.no.sow { background: #94a3b8 !important; color: #000; font-weight: 800; }
-      table.bq-pen td.v { font-weight: 800; font-size: 9.5px; }
-      table.bq-pen tbody tr:nth-child(even) td.v { background: #f8fafc; }
-      table.bq-pen th:nth-child(2n), table.bq-pen td:nth-child(2n) { border-right: 1.6px solid #0f172a; }
-      table.bq-pen tfoot td { background: #cbd5e1 !important; font-weight: 800; font-size: 9px;
-        border-top: 1.6px solid #0f172a; height: 8mm; }
+  /* ---------- ตารางคอก ---------- */
+  .bq-legend { font-size: 8px; color: #444; margin-bottom: 3px; display: flex; align-items: center; gap: 4px; }
+  .bq-legend i { display: inline-block; width: 11px; height: 8px; background: #a3a3a3; border: 1px solid #000; }
+  .bq-penwrap { flex: 1 1 auto; display: flex; min-height: 0; }
+  table.bq-pen { height: 100%; }
+  table.bq-pen th, table.bq-pen td { font-size: 8.5px; padding: 0 2px; }
+  table.bq-pen td.no { background: #eeeeee !important; font-weight: 700; color: #444; width: 11%; }
+  table.bq-pen td.no.sow { background: #a3a3a3 !important; color: #000; font-weight: 800; }
+  table.bq-pen td.v { font-weight: 800; font-size: 9.5px; }
+  table.bq-pen tbody tr:nth-child(even) td.v { background: #f6f6f6; }
+  table.bq-pen th:nth-child(2n), table.bq-pen td:nth-child(2n) { border-right: 1.6px solid #000; }
+  table.bq-pen tfoot td { background: #d4d4d4 !important; font-weight: 800; font-size: 9px;
+    border-top: 1.6px solid #000; height: 8mm; }
 
-      /* ---------- ลายเซ็น / ท้ายกระดาษ ---------- */
-      .bq-foot { margin-top: auto; padding-top: 6px; }
-      .bq-foot .bq-bar { margin-bottom: 3px; border-radius: 3px; }
-      #breedPrintSheet table.print-sign-tbl { border-collapse: separate; border-spacing: 5px 0; }
-      #breedPrintSheet table.print-sign-tbl td { border: 1px solid #0f172a !important; border-radius: 3px;
-        padding: 3px 4px 4px; }
-      #breedPrintSheet .ps-sig-area { height: 42px; }
-      #breedPrintSheet .ps-sig-area img { max-height: 40px; }
-      .bq-stamp { text-align: right; font-size: 7px; color: #94a3b8; margin-top: 3px; }
+  /* ---------- ลายเซ็น / ท้ายกระดาษ ---------- */
+  .bq-foot { margin-top: auto; padding-top: 6px; }
+  .bq-foot .bq-bar { margin-bottom: 3px; border-radius: 3px; }
+  #breedPrintSheet table.print-sign-tbl { border-collapse: separate; border-spacing: 5px 0; }
+  #breedPrintSheet table.print-sign-tbl td { border: 1px solid #000 !important; border-radius: 3px;
+    padding: 3px 4px 4px; }
+  #breedPrintSheet .ps-sig-area { height: 42px; }
+  #breedPrintSheet .ps-sig-area img { max-height: 40px; }
+  .bq-stamp { text-align: right; font-size: 7px; color: #a3a3a3; margin-top: 3px; }
     }
   </style>
 </head>
@@ -2672,7 +2670,7 @@
     renderSignCardsInto(grid, 'breed', state.signatures);
   }
 
-  function renderBreedPrintSheet() {
+    function renderBreedPrintSheet() {
     const el = document.getElementById('breedPrintSheet');
     if (!el) return;
     const h = state.header || {};
@@ -2752,7 +2750,7 @@
         const v = state.grid[c][i];
         if (sow) tot[c][0] += 1;
         tot[c][1] += Number(v) || 0;
-        tr += `<td class="no${sow ? ' sow' : ''}">${c}${i + 1}</td><td class="v">${escapeHtml(v)}</td>`;
+        tr += `<td class="no${sow ? ' sow' : ''}">${i + 1}</td><td class="v">${escapeHtml(v)}</td>`;
       });
       penRows += tr + '</tr>';
     }
@@ -2761,7 +2759,6 @@
       totRow += `<td>รวม ${c}${isF ? `<br><span style="font-size:7px;font-weight:600;">แม่ ${tot[c][0]}</span>` : ''}</td><td>${tot[c][1]}</td>`;
     });
     totRow += '</tr>';
-    const penTitle = h.typeRI ? 'จำนวนแม่พันธุ์เตรียมทดแทนรายคอก' : (h.typeM ? 'จำนวนสุกรรายคอก' : 'จำนวนลูกสุกรรายคอก');
 
     el.innerHTML = `
       <div class="bq-head">
@@ -2809,12 +2806,12 @@
         </div>
 
         <div class="bq-colR">
-          <div class="bq-bar">${penTitle}<small>แถว A – D</small></div>
-          ${isF ? '<div class="bq-legend" style="margin-top:3px;"><i></i>เลขคอกไฮไลท์เทา = มีแม่พันธุ์ในคอก</div>' : ''}
+          ${isF ? '<div class="bq-legend"><i></i>เลขคอกที่ไฮไลท์สีเทา = มีแม่พันธุ์ในคอก (ไม่ไฮไลท์ = ไม่มีแม่)</div>' : ''}
           <div class="bq-penwrap">
             <table class="bq-t bq-pen">
               <thead>
-                <tr><th class="grp" colspan="2">แถว A</th><th class="grp" colspan="2">แถว B</th><th class="grp" colspan="2">แถว C</th><th class="grp" colspan="2">แถว D</th></tr>
+                <tr><th colspan="8">แม่พันธุ์เล้าเตรียมทดแทน / ลูกเล้าคลอด</th></tr>
+                <tr><th>A</th><th>จ.น.ตัว</th><th>B</th><th>จ.น.ตัว</th><th>C</th><th>จ.น.ตัว</th><th>D</th><th>จ.น.ตัว</th></tr>
               </thead>
               <tbody>${penRows}</tbody>
               <tfoot>${totRow}</tfoot>
