@@ -1378,6 +1378,10 @@
           <input type="text" id="fat_hdr_farmerName" placeholder="ระบุชื่อเกษตรกร" onchange="fatUpdateHeader('farmerName', this.value)" />
         </div>
         <div class="field">
+          <label>ชื่อเล้า:</label>
+          <input type="text" id="fat_hdr_barnName" placeholder="ระบุชื่อเล้า" onchange="fatUpdateHeader('barnName', this.value)" />
+        </div>
+        <div class="field">
           <label>C.V.:</label>
           <input type="text" id="fat_hdr_cv" placeholder="ระบุ C.V." onchange="fatUpdateHeader('cv', this.value)" />
         </div>
@@ -3443,7 +3447,8 @@
     fatUpdateClearPFBtn();
     const fNameEl = document.getElementById('fat_hdr_farmerName');
     if (fNameEl) fNameEl.value = fatState.header.farmerName || '';
-    document.getElementById('fat_hdr_barnName').value = fatState.header.barnName || '';
+    const fBarn = document.getElementById('fat_hdr_barnName');
+    if (fBarn) fBarn.value = fatState.header.barnName || '';
     document.getElementById('fat_hdr_cv').value = fatState.header.cv || '';
     document.getElementById('fat_hdr_houseNo').value = fatState.header.houseNo || '';
     document.getElementById('fat_pigDiffCause').value = fatState.pigDiffCause || '';
