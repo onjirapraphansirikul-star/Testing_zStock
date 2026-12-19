@@ -1,3 +1,11 @@
+นี่คือโค้ดทั้งหมดที่ปรับแก้ตามที่คุณต้องการเรียบร้อยแล้วครับ:
+
+1. **แยกหน้าเมนูสุกรพันธุ์** (กดแท็บ "สุกร", "แม่/ลูก", "อาหาร" จะแสดงทีละหน้าเหมือนในมือถือ ไม่มีแสดงเรียงข้างกันบนจอคอมพิวเตอร์อีกต่อไป)
+2. **ปรับสีช่องคำนวณอัตโนมัติ / ช่องที่ไม่ได้กรอก** ทั้งบนหน้าจอและในส่วนพิมพ์ A4 ให้เป็นโทนสีเทากลาง (`#e5e7eb` บนจอ และ `#b8bcc2` ตอนพิมพ์) สบายตาและไม่อมดำทึบ
+
+คุณสามารถคัดลอกโค้ดชุดนี้ไปวางแทนที่ไฟล์เดิมได้ทันทีครับ:
+
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -411,9 +419,15 @@
     .cell-input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 2px #bfdbfe; }
     .cell-input.text-left { text-align: left; font-weight: 400; font-size: 0.88rem; }
     .cell-input.doc-input { font-weight: 500; font-size: 0.85rem; }
-    .cell-input.synced-piglet { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
-    .cell-input.synced-sow { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
-    .cell-input.synced-fat { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+    
+    /* ปรับสีช่องคำนวณอัตโนมัติให้เป็นสีเทากลาง สบายตา */
+    .cell-input.synced-piglet,
+    .cell-input.synced-sow,
+    .cell-input.synced-fat {
+      background: #e5e7eb;
+      color: #4b5563;
+      border-color: #9ca3af;
+    }
 
     .diff-cell { font-weight: 700; font-family: monospace; font-size: 1rem; }
     .diff-zero { color: var(--success); }
@@ -1062,10 +1076,10 @@
       table.bp td.sow-on { background: #d1d5db !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.tot { background: #e5e7eb !important; font-size: 10px; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-      /* ===== ช่องห้ามกรอก (PigPro ของแถวลูก A-D, แม่ซอง 1-4, แม่ซองคลอด) = เทาเข้ม ===== */
+      /* ===== ช่องห้ามกรอก (PigPro ของแถวลูก A-D, แม่ซอง 1-4, แม่ซองคลอด) = ปรับเป็นเทากลาง (#b8bcc2) ===== */
       .bp-fill.g3 table.bp tbody tr:nth-child(-n+4) td:nth-child(2),
       .bp-fill.g3 table.bp tbody tr:nth-child(n+10):nth-child(-n+14) td:nth-child(2) {
-        background: #3a3a3a !important;
+        background: #b8bcc2 !important;
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
 
@@ -1074,18 +1088,10 @@
       .bp-legend i { display: inline-block; width: 10px; height: 8px; background: #d1d5db; border: 1px solid #000; vertical-align: middle; margin-right: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
-    /* สไตล์เพิ่มเติมสำหรับคอมพิวเตอร์ (หน้าจอกว้าง >= 1000px) */
+    /* สไตล์เพิ่มเติมสำหรับคอมพิวเตอร์ */
     #mobilePenContainer { display: block; }
     @media screen and (min-width: 1000px) {
       .app-container { max-width: 1320px; }
-      #breedApp.view-main .print-2col {
-        display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-        gap: 12px; align-items: start;
-      }
-      #breedApp.view-main #tabPigs,
-      #breedApp.view-main #tabFeed,
-      #breedApp.view-main #tabPens { display: block; }
-
       #mobilePenContainer { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
       #mobilePenContainer .sow-all-mobile-bar { grid-column: 1 / -1; }
       #mobilePenContainer .mobile-pen-item { margin-bottom: 0; }
@@ -1140,7 +1146,7 @@
 </div>
 
 <!-- ==================== ระบบที่ 1: หมูพันธุ์ ==================== -->
-<div id="breedApp" class="app-container view-main" style="display:none;">
+<div id="breedApp" class="app-container" style="display:none;">
   <div class="top-bar no-print">
     <div>
       <div class="top-left-row">
@@ -1218,7 +1224,7 @@
     </div>
   </div>
 
-  <div class="print-2col">
+  <div>
     <div>
       <!-- 1. สุกร -->
       <div class="card tab-pane active" id="tabPigs">
@@ -3225,10 +3231,6 @@
   function updateNote(key, val) { state[key] = val; saveState(); }
 
   function switchTab(tab, btn) {
-    document.getElementById('breedApp').classList.toggle('view-main', ['pigs','pens','feed'].includes(tab));
-    const secId = { pigs:'tabPigs', pens:'tabPens', feed:'tabFeed' }[tab];
-    if (secId && window.innerWidth >= 1000) document.getElementById(secId).scrollIntoView({ behavior:'smooth', block:'start' });
-
     document.querySelectorAll('#breedApp .nav-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('#breedApp .tab-pane').forEach(p => p.classList.remove('active'));
@@ -4483,7 +4485,7 @@
     reader.readAsDataURL(file);
   }
 
-function uploadSignImage(mode, roleKey, fileInput) {
+  function uploadSignImage(mode, roleKey, fileInput) {
     const file = fileInput.files[0];
     fileInput.value = '';
     if (!file) return;
@@ -4497,7 +4499,7 @@ function uploadSignImage(mode, roleKey, fileInput) {
     });
   }
 
-  function handleSigImageUpload(roleKey, fileInput) {
+function handleSigImageUpload(roleKey, fileInput) {
     const file = fileInput.files[0];
     fileInput.value = '';
     if (!file) return;
@@ -4854,7 +4856,6 @@ function uploadSignImage(mode, roleKey, fileInput) {
   window.addEventListener('online', updateNetworkUI);
   window.addEventListener('offline', updateNetworkUI);
 
-  // สคริปต์เสริมสำหรับการกด Enter เลื่อนช่องและการคลิกเลือกตัวเลขทั้งหมดอัตโนมัติ
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.matches('.cell-input')) return;
     const app = e.target.closest('#breedApp, #fatApp');
