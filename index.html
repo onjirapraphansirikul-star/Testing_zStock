@@ -2293,9 +2293,6 @@
     const r = Number(rep) || 0, c = Number(cnt) || 0, cs = causesSum(causes);
     const hasCause = (causes || []).some(x => x.qty !== '' && x.qty !== undefined);
     const exp = Math.round((r + cs) * 10000) / 10000;
-    const sum = hasCause
-      ? `<span class="diff-exp">สรุปหลังปรับสาเหตุ: ${r} ${cs < 0 ? '−' : '+'} ${Math.abs(cs)} = ${exp} − นับได้ ${c} = ${Math.round((exp - c) * 10000) / 10000}</span>`
-      : '';
     return { d, html: sum + (d > 0 ? '+' + d : d) };
   }
 
@@ -2523,7 +2520,7 @@
               onchange="onPigSumCommit('${row.isSum}','pigpro',this,'${row.label} (PigPro)')" />
           </td>
           <td class="col-num" data-label="รวมนับได้" id="pig_sum_cnt_${row.isSum}"></td>
-          <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
+          <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
           <td class="col-cause" data-label="สาเหตุผลต่าง">${causeBox('pig:' + row.isSum)}</td>
         `;
       } else {
