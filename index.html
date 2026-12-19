@@ -1,3 +1,6 @@
+นี่คือโค้ดทั้งหมดของแอปพลิเคชัน **ระบบตรวจนับสุกรพันธุ์ & สุกรขุน** ที่รวมการปรับแก้ CSS พิมพ์ A4/PDF และโครงสร้างทั้งหมดไว้เรียบร้อยแล้วครับ คุณสามารถคัดลอกโค้ดทั้งหมดนี้ไปวางในไฟล์ HTML (เช่น `index.html`) เพื่อใช้งานได้ทันที:
+
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -412,7 +415,6 @@
     .cell-input.text-left { text-align: left; font-weight: 400; font-size: 0.88rem; }
     .cell-input.doc-input { font-weight: 500; font-size: 0.85rem; }
     
-    /* สีช่องคำนวณอัตโนมัติ */
     .cell-input.synced-piglet,
     .cell-input.synced-sow,
     .cell-input.synced-fat {
@@ -425,7 +427,7 @@
     .diff-zero { color: var(--success); }
     .diff-nonzero { color: var(--danger); background: #fef2f2; }
 
-    /* Mobile Cards / หน้าจอคอมพิวเตอร์แบบการ์ด */
+    /* Mobile Cards */
     @media screen {
       table.mobile-cards thead { display: none; }
       table.mobile-cards, table.mobile-cards tbody { display: block; width: 100%; }
@@ -433,9 +435,7 @@
         display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f8fafc;
         border: 1px solid var(--border); border-radius: 11px; padding: 9px; margin-bottom: 8px;
       }
-      table.mobile-cards tr.sub-row-mobile {
-        grid-template-columns: 1fr;
-      }
+      table.mobile-cards tr.sub-row-mobile { grid-template-columns: 1fr; }
       table.mobile-cards tr.sum-row { background: #eff6ff; border-color: #93c5fd; grid-template-columns: 1fr 1fr; }
       table.mobile-cards td { border: none !important; padding: 2px !important; text-align: left; background: transparent !important; }
       table.mobile-cards td.col-name {
@@ -509,7 +509,6 @@
       line-height: 1.15;
     }
 
-    /* Mobile Single Row List */
     .mobile-pen-item {
       display: grid;
       grid-template-columns: 48px 1fr;
@@ -959,50 +958,66 @@
       body.mode-fat #fatScreenUI { display: none !important; }
       body.mode-fat #fatPrintSheet { display: block !important; width: 100%; font-size: 8.5px; color: #000; }
       #fatPrintSheet .fx-page{color:#000;font-size:8.5px;display:flex;flex-direction:column;width:100%}
-      #fatPrintSheet .fx-h1{font-size:13px;font-weight:800;margin-bottom:1mm}
-      #fatPrintSheet .fx-h2{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;font-weight:800;margin-bottom:1.5mm}
+      #fatPrintSheet .fx-h1{font-size:12px;font-weight:700;margin-bottom:1mm}
+      #fatPrintSheet .fx-h2{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;font-weight:800;border-bottom:2px solid #000;padding-bottom:1mm;margin-bottom:2mm}
       #fatPrintSheet .fx-h2 span{font-size:9.5px;font-weight:700}
-      #fatPrintSheet .fx-pair{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
+      #fatPrintSheet .fx-pair{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
       #fatPrintSheet .fx-top{display:grid;grid-template-columns:1fr 1.12fr;gap:1mm;align-items:stretch}
       #fatPrintSheet .fx-col{display:flex;flex-direction:column}
-      #fatPrintSheet table.fx{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
-      #fatPrintSheet table.fx td,#fatPrintSheet table.fx th{border:1px solid #000;padding:0 2px;height:5.2mm;font-size:8.5px;text-align:left;vertical-align:middle;overflow:hidden;line-height:1.1}
+      #fatPrintSheet table.fx{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;border:1.5px solid #000}
+      #fatPrintSheet table.fx td,#fatPrintSheet table.fx th{border:0.75px solid #333;padding:0 2px;height:5.2mm;font-size:8.5px;text-align:left;vertical-align:middle;overflow:hidden;line-height:1.1}
       #fatPrintSheet .c{text-align:center !important}
       #fatPrintSheet .b{font-weight:700}
-      #fatPrintSheet .g{background:#d9d9d9 !important;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      #fatPrintSheet .g{background:#d4d8de !important;font-weight:800;letter-spacing:0.1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      #fatPrintSheet table.fx tr:nth-child(even) td:not(.g){background:#f5f6f8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       #fatPrintSheet .fx-gap{margin-top:1mm}
-      #fatPrintSheet .fx-farmer{flex:1;display:flex;flex-direction:column;border:1px solid #000;margin-top:-1px;min-height:14mm}
+      #fatPrintSheet .fx-farmer{flex:1;display:flex;flex-direction:column;border:1.5px solid #000;margin-top:1mm;min-height:14mm}
       #fatPrintSheet .fx-farmer-sp{flex:1;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #000;overflow:hidden;font-size:8px;padding:1px}
       #fatPrintSheet .fx-farmer-sp img{max-height:12mm;max-width:90%;object-fit:contain}
       #fatPrintSheet .fx-farmer-lb{text-align:center;font-weight:700;height:5.2mm;line-height:5.2mm}
-      #fatPrintSheet .fx-box{border:1px solid #000;margin-top:1mm;padding:0 2px}
-      #fatPrintSheet .fx-ln{border-bottom:1px solid #000;height:5.2mm;line-height:5.2mm;overflow:hidden;white-space:nowrap}
+      #fatPrintSheet .fx-box{border:1.5px solid #000;margin-top:1mm;padding:0 2px}
+      #fatPrintSheet .fx-ln{border-bottom:0.75px dotted #444;height:5.2mm;line-height:5.2mm;overflow:hidden;white-space:nowrap}
       #fatPrintSheet .fx-ln:last-child{border-bottom:none}
       #fatPrintSheet table.fx th.inf{font-size:7px;height:8mm;text-align:center;font-weight:700}
-      #fatPrintSheet .fx-signrow{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #000;margin-top:2mm}
-      #fatPrintSheet .fx-sg{display:flex;flex-direction:column;border-right:1px solid #000}
+      #fatPrintSheet .fx-signrow{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #000;border-radius:1mm;margin-top:3mm}
+      #fatPrintSheet .fx-sg{display:flex;flex-direction:column;border-right:0.75px solid #333}
       #fatPrintSheet .fx-sg:last-child{border-right:none}
       #fatPrintSheet .fx-sgimg{height:16mm;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
       #fatPrintSheet .fx-sgimg img{max-height:15mm;max-width:90%;object-fit:contain}
-      #fatPrintSheet .fx-sglb{text-align:center;font-weight:700;border-top:1px solid #000;padding:1px 0}
+      #fatPrintSheet .fx-sglb{text-align:center;font-weight:700;border-top:0.75px solid #333;background:#e5e7eb;padding:1px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       #fatPrintSheet .fx-sglb span{font-weight:400;font-size:7.5px}
-      #fatPrintSheet .fx-sgdt{text-align:center;height:4.5mm;line-height:4.5mm}
-      /* ขอบนอกหนาของทุกตาราง */
+      #fatPrintSheet .fx-sgdt{text-align:center;height:4.5mm;line-height:4.5mm;font-size:8.5px}
+      #fatPrintSheet .fx-half{border:1.5px solid #000;padding:1mm;border-radius:1mm}
+
+      /* 1) ปรับสุกรพันธุ์ (ตอนพิมพ์): ตัดบรรทัดอัตโนมัติ ไม่ให้ล้นช่อง */
+      table.bp th,
+      table.bp td {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        line-height: 1.15;
+        padding: 1px 2px;
+      }
+      table.bp th { font-size: 8.5px; }
+      table.bp td.l { font-size: 9px; }
+      table.bp td.small,
+      table.bp td.l.small { font-size: 7.5px; line-height: 1.1; }
+      table.bp td.num { font-size: 10px; }
+
+      .bp-colL table.bp td { height: 6.1mm; }
+      .bp-colL table.bp th { height: 7.5mm; }
+
+      .bp-colR table.bp th { font-size: 8.5px; white-space: nowrap !important; }
+      .bp-colR table.bp td { white-space: nowrap !important; }
+      table.bp td.tot { font-size: 9px; line-height: 1.1; }
+
       table.bp { border: 2px solid #000; }
-      
-      /* เส้นหนาแบ่งกลุ่ม A|B|C|D ในตารางคอก (ทุก 2 คอลัมน์) */
       .bp-colR table.bp th:nth-child(2n),
       .bp-colR table.bp td:nth-child(2n) { border-right: 2px solid #000; }
-      
-      /* เส้นหนาใต้หัวตาราง */
       table.bp thead tr:last-child th { border-bottom: 2px solid #000; }
-      
-      /* เส้นหนาเหนือแถวรวมล่างสุด */
       .bp-colR table.bp tfoot td { border-top: 2px solid #000; }
-      
-      /* เส้นหนาใต้แถวรวม ในตารางสรุปสุกร (รวมลูกสุกร/พ่อพันธุ์/แม่พันธุ์) */
       table.bp tr.sumrow td { border-top: 2px solid #000; border-bottom: 2px solid #000; }
-          }
+    }
 
     #breedPrintSheet { display: none; }
     @media print {
@@ -1023,8 +1038,6 @@
       .bp-fill.g3, .bp-fill.g1 { flex: 0 0 auto; }
       .bp-fill > table.bp { height: 100%; margin-bottom: 0; }
       .bp-colL .bp-fill > table.bp { height: auto; }
-      .bp-colL table.bp td { height: 6.1mm; }
-      .bp-colL table.bp th { height: 7.5mm; }
       .bp-colL .bp-lines { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
       .bp-colL .bp-lines .ln { flex: 1 1 0; min-height: 5.5mm; }
       .bp-fill.gr { flex: 1 1 0; }
@@ -1897,7 +1910,6 @@
     { key: 'sowSum', label: 'รวมแม่พันธุ์', isSum: 'sow' }
   ];
 
-  const PIGLET_SYNC_MAP = { A: 'pigletA', B: 'pigletB', C: 'pigletC', D: 'pigletD' };
   const FEED_ROW_COUNT = 4;
 
   function padArray(arr, targetLen, fillVal) {
@@ -2508,6 +2520,8 @@
     if (inp) { inp.value = val; inp.dataset.prev = val; }
   }
 
+  const PIGLET_SYNC_MAP = { A: 'pigletA', B: 'pigletB', C: 'pigletC', D: 'pigletD' };
+
   function renderMobilePenList() {
     const wrap = document.getElementById('mobilePenContainer');
     if (currentPenCol === 'ALL') {
@@ -2737,7 +2751,7 @@
       }
     });
 
-    const COLG = '<colgroup><col style="width:19%"><col style="width:10%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup>';
+    const COLG = '<colgroup><col style="width:21%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:6%"><col style="width:14%"><col style="width:8%"><col style="width:9%"><col style="width:7%"></colgroup>';
     const FEED_ITEMS = ['ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า', ''];
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
@@ -4296,7 +4310,6 @@
         </div>
         <div class="field" style="margin-top:2px;">
           <input type="text" class="cell-input text-left" style="font-size:0.82rem;padding:5px 8px;" placeholder="ชื่อ - นามสกุล ผู้ลงนาม" value="${escapeHtml(item.name || '')}" onchange="updateSignMeta('${modeName}', '${r.key}', 'name', this.value)" />
-        </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <input type="date" class="cell-input" style="font-size:0.8rem;padding:4px;" value="${escapeHtml(dateVal)}" onchange="updateSignMeta('${modeName}', '${r.key}', 'date', this.value)" />
           <button type="button" class="btn" style="background:#2563eb;color:#fff;padding:6px 10px;" onclick="openSignPad('${modeName}', '${r.key}')">✍️ เซ็น</button>
@@ -4308,7 +4321,7 @@
     });
   }
 
-function openLoginModal() {
+  function openLoginModal() {
     const users = loadAuthUsers();
     const quickWrap = document.getElementById('loginQuickWrap');
     const quickList = document.getElementById('loginQuickList');
