@@ -521,12 +521,26 @@
       margin-bottom: 6px;
       background: #fff;
     }
+    .mobile-pen-item.has-sow { grid-template-columns: 48px auto 1fr; }
     .mobile-pen-no { font-weight: 800; font-size: 0.95rem; color: #334155; }
     .mobile-pen-input {
       width: 100%; min-width: 0; padding: 8px 6px; font-size: 1.05rem; font-weight: 800; text-align: center;
       border: 2px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
     }
     .mobile-pen-input:focus { border-color: var(--primary); background: #fff; outline: none; }
+
+    .sow-all-mobile-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: #fdf2f8; border: 1px solid #f9a8d4; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 8px;
+    }
+    .sow-check-label {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px;
+      border: 2px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
+      font-weight: 700; font-size: 0.85rem; cursor: pointer; user-select: none; touch-action: manipulation;
+    }
+    .sow-check-label.checked { background: #fdf2f8; border-color: #db2777; color: #9d174d; }
+    .sow-check-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: #db2777; cursor: pointer; margin: 0; }
 
     #fullPenTableWrap, #fatSinglePenWrap {
       width: 100%;
@@ -562,12 +576,12 @@
       border-bottom: 2px solid #94a3b8;
     }
 
-    #fullPenTableWrap table.grid-table th:nth-child(2n):not(:last-child),
-    #fullPenTableWrap table.grid-table td:nth-child(2n):not(:last-child) {
+    #fullPenTableWrap table.grid-table th:nth-child(3n):not(:last-child),
+    #fullPenTableWrap table.grid-table td:nth-child(3n):not(:last-child) {
       border-right: 2px solid #64748b;
     }
 
-    table.grid-table tbody tr:nth-child(even) td:not(.pen-no) {
+    table.grid-table tbody tr:nth-child(even) td:not(.pen-no):not(.checked) {
       background: #f8fafc;
     }
 
@@ -578,6 +592,19 @@
       color: #475569;
       font-size: 0.78rem;
     }
+
+    table.grid-table td.sow-cell { width: 34px; background: #fff; }
+    table.grid-table td.sow-cell.checked { background: #fdf2f8 !important; }
+    table.grid-table input.sow-chk { width: 16px; height: 16px; accent-color: #db2777; cursor: pointer; vertical-align: middle; margin: 0; }
+    .sow-all-th {
+      display: inline-flex; align-items: center; justify-content: center; gap: 2px; margin-top: 3px;
+      padding: 2px 4px; border-radius: 5px; background: #fdf2f8; border: 1px solid #f472b6;
+      color: #9d174d; font-size: 0.65rem; font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .sow-all-th input.sow-chk { width: 12px; height: 12px; }
+
+    #fullPenTableWrap.hide-sow th:nth-child(3n+2),
+    #fullPenTableWrap.hide-sow td:nth-child(3n+2) { display: none; }
 
     table.grid-table input.pen-input {
       width: 100%;
@@ -654,6 +681,9 @@
       table.grid-table { font-size: 0.74rem; }
       table.grid-table thead th { font-size: 0.66rem; padding: 4px 1px; }
       table.grid-table td.pen-no { width: 26px; font-size: 0.7rem; }
+      table.grid-table td.sow-cell { width: 29px; }
+      table.grid-table input.sow-chk { width: 14px; height: 14px; }
+      .sow-all-th { font-size: 0.58rem; padding: 1px 2px; }
       table.grid-table input.pen-input { font-size: 0.8rem; padding: 5px 0; }
       table.grid-table tr.total-foot td { font-size: 0.68rem; }
     }
@@ -1004,6 +1034,7 @@
       table.bp td.num { font-size: 10.5px; font-weight: 700; }
       table.bp tr.sumrow td { background: #f1f1f1 !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.tot { background: #e5e7eb !important; font-size: 10px; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.bp td.sow-on { background: #d1d5db !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
       .bp-fill.g3 table.bp tbody tr:nth-child(-n+4) td:nth-child(2),
       .bp-fill.g3 table.bp tbody tr:nth-child(n+6):nth-child(-n+10) td:nth-child(2),
@@ -1204,26 +1235,26 @@
           <thead>
             <tr>
               <th>A</th>
-              <th>จ.น.ตัว</th>
+              <th>แม่<div class="no-print"><label class="sow-all-th"><input type="checkbox" class="sow-chk" id="fsow_all_A" onchange="toggleAllSows('A', this.checked)" /> All</label></div></th>
+              <th>จ.น.ลูก</th>
               <th>B</th>
-              <th>จ.น.ตัว</th>
+              <th>แม่<div class="no-print"><label class="sow-all-th"><input type="checkbox" class="sow-chk" id="fsow_all_B" onchange="toggleAllSows('B', this.checked)" /> All</label></div></th>
+              <th>จ.น.ลูก</th>
               <th>C</th>
-              <th>จ.น.ตัว</th>
+              <th>แม่<div class="no-print"><label class="sow-all-th"><input type="checkbox" class="sow-chk" id="fsow_all_C" onchange="toggleAllSows('C', this.checked)" /> All</label></div></th>
+              <th>จ.น.ลูก</th>
               <th>D</th>
-              <th>จ.น.ตัว</th>
+              <th>แม่<div class="no-print"><label class="sow-all-th"><input type="checkbox" class="sow-chk" id="fsow_all_D" onchange="toggleAllSows('D', this.checked)" /> All</label></div></th>
+              <th>จ.น.ลูก</th>
             </tr>
           </thead>
           <tbody id="penGridBody"></tbody>
           <tfoot>
             <tr class="total-foot">
-              <td>รวม A</td>
-              <td id="sumPenA">0</td>
-              <td>รวม B</td>
-              <td id="sumPenB">0</td>
-              <td>รวม C</td>
-              <td id="sumPenC">0</td>
-              <td>รวม D</td>
-              <td id="sumPenD">0</td>
+              <td>รวม</td><td>แม่<br><span id="sumSowA">0</span></td><td>ลูก<br><span id="sumPenA">0</span></td>
+              <td>รวม</td><td>แม่<br><span id="sumSowB">0</span></td><td>ลูก<br><span id="sumPenB">0</span></td>
+              <td>รวม</td><td>แม่<br><span id="sumSowC">0</span></td><td>ลูก<br><span id="sumPenC">0</span></td>
+              <td>รวม</td><td>แม่<br><span id="sumSowD">0</span></td><td>ลูก<br><span id="sumPenD">0</span></td>
             </tr>
           </tfoot>
         </table>
@@ -1603,7 +1634,13 @@
     </div>
   </div>
 </div>
+```
 
+---
+
+### ส่วนที่ 2: โค้ด JavaScript ทั้งหมด
+
+```javascript
 <script>
   const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbzwwFwwWqQ8tLo_tp9F08MKoTNLev-WJPIDGyOExGmPH4_rdn59tLPXF3FpIEXdNA6M/exec';
 
@@ -1901,6 +1938,7 @@
         promoteFarm: keepPF, promote: keepHeader ? (keepHeader.promote || '') : '', farm: keepHeader ? (keepHeader.farm || '') : ''
       },
       grid: { A: Array(PEN_COUNT).fill(''), B: Array(PEN_COUNT).fill(''), C: Array(PEN_COUNT).fill(''), D: Array(PEN_COUNT).fill('') },
+      sows: { A: Array(PEN_COUNT).fill(false), B: Array(PEN_COUNT).fill(false), C: Array(PEN_COUNT).fill(false), D: Array(PEN_COUNT).fill(false) },
       pigData, pigNote: '', feedData, feedNote: '',
       signatures: createEmptySignatures(), logs: []
     };
@@ -1919,7 +1957,11 @@
       }
     });
     if (!base.grid) base.grid = {};
-    ['A','B','C','D'].forEach(c => { base.grid[c] = padArray(base.grid[c], PEN_COUNT, ''); });
+    if (!base.sows) base.sows = {};
+    ['A','B','C','D'].forEach(c => {
+      base.grid[c] = padArray(base.grid[c], PEN_COUNT, '');
+      base.sows[c] = padArray(base.sows[c], PEN_COUNT, false);
+    });
     if (!Array.isArray(base.feedData)) base.feedData = createInitialState().feedData;
     else {
       base.feedData = base.feedData.map(f => Object.assign({ code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: '' }, f || {}));
@@ -2005,6 +2047,7 @@
     if (Object.values(s.pigData).some(p => (p.pigpro ?? '') !== '' || (p.counted ?? '') !== '')) return true;
     if (s.feedData.some(f => f.code !== '' || f.report !== '' || f.counted !== '' || f.causeIn || f.causeOut)) return true;
     if (['A','B','C','D'].some(c => s.grid[c].some(v => v !== ''))) return true;
+    if (s.sows && ['A','B','C','D'].some(c => s.sows[c].some(Boolean))) return true;
     return false;
   }
 
@@ -2328,6 +2371,7 @@
     document.getElementById('gsheetUrlInput').value = getGSheetUrl();
     document.getElementById('editingBadge').textContent = state.reportId ? `✏️ แก้ไขใบ: ${state.reportId}` : '🆕 ใบงานใหม่';
     syncFarmModeFields('breed');
+    applySowVisibility();
   }
 
   function renderPigTable() {
@@ -2465,19 +2509,39 @@
     wrap.style.display = '';
     document.getElementById('fullPenTableWrap').style.display = 'none';
     wrap.innerHTML = '';
-    const ph = getBarnMode() === 'RI' ? 'จำนวนแม่' : 'จำนวนลูก';
+    const mode = getBarnMode();
+    const isF = mode === 'F';
+    const ph = mode === 'RI' ? 'จำนวนแม่' : 'จำนวนลูก';
+
+    if (isF) {
+      const allBar = document.createElement('div');
+      allBar.className = 'sow-all-mobile-bar';
+      allBar.innerHTML = `
+        <label class="sow-check-label" id="msow_all_lbl" style="padding:6px 10px;">
+          <input type="checkbox" id="msow_all_chk" onchange="toggleAllSows('${currentPenCol}', this.checked)" />
+          เลือกแม่ทั้งหมด แถว ${currentPenCol} (${PEN_COUNT} คอก)
+        </label>
+        <span id="msow_all_count" style="font-size:0.82rem;color:#9d174d;font-weight:700;">0 / ${PEN_COUNT} ตัว</span>
+      `;
+      wrap.appendChild(allBar);
+    }
 
     for (let i = 0; i < PEN_COUNT; i++) {
       const val = state.grid[currentPenCol][i];
+      const hasSow = !!(state.sows && state.sows[currentPenCol] && state.sows[currentPenCol][i]);
       const div = document.createElement('div');
-      div.className = 'mobile-pen-item';
+      div.className = 'mobile-pen-item' + (isF ? ' has-sow' : '');
       div.innerHTML = `
         <div class="mobile-pen-no">${currentPenCol}${i + 1}</div>
+        ${isF ? `<label class="sow-check-label ${hasSow ? 'checked' : ''}" id="msow_lbl_${currentPenCol}_${i}">
+          <input type="checkbox" id="msow_${currentPenCol}_${i}" ${hasSow ? 'checked' : ''} onchange="onSowToggle('${currentPenCol}',${i},this.checked)" /> แม่
+        </label>` : ''}
         <input type="text" inputmode="numeric" pattern="[0-9]*" class="mobile-pen-input" id="mpen_${currentPenCol}_${i}" data-prev="${val}" value="${val}" placeholder="${ph}"
           oninput="onPenLiveInput('${currentPenCol}',${i},this)" onchange="onPenCommit('${currentPenCol}',${i},this)" onkeydown="onPenEnter(event,'${currentPenCol}',${i},'mpen')" />
       `;
       wrap.appendChild(div);
     }
+    syncAllSowHeaderState();
   }
 
   function renderFullPenTable() {
@@ -2488,37 +2552,107 @@
       const tr = document.createElement('tr');
       cols.forEach(c => {
         const val = state.grid[c][i];
+        const hasSow = !!(state.sows && state.sows[c] && state.sows[c][i]);
         tr.innerHTML += `
           <td class="pen-no">${c}${i + 1}</td>
+          <td class="sow-cell ${hasSow ? 'checked' : ''}" id="fsow_cell_${c}_${i}">
+            <input type="checkbox" class="sow-chk" id="fsow_${c}_${i}" ${hasSow ? 'checked' : ''} onchange="onSowToggle('${c}',${i},this.checked)" />
+          </td>
           <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="pen-input" id="fpen_${c}_${i}" data-prev="${val}" value="${val}"
             oninput="onPenLiveInput('${c}',${i},this)" onchange="onPenCommit('${c}',${i},this)" onkeydown="onPenEnter(event,'${c}',${i},'fpen')" /></td>
         `;
       });
       tbody.appendChild(tr);
     }
+    applySowVisibility();
+  }
+
+  function applySowVisibility() {
+    const w = document.getElementById('fullPenTableWrap');
+    if (w) w.classList.toggle('hide-sow', getBarnMode() !== 'F');
+  }
+
+  function ensureSows() {
+    if (!state.sows) state.sows = {};
+    ['A','B','C','D'].forEach(c => { state.sows[c] = padArray(state.sows[c], PEN_COUNT, false); });
+  }
+
+  function syncAllSowHeaderState() {
+    ensureSows();
+    ['A','B','C','D'].forEach(c => {
+      let n = 0;
+      for (let i = 0; i < PEN_COUNT; i++) if (state.sows[c][i]) n++;
+      const fAll = document.getElementById('fsow_all_' + c);
+      if (fAll) { fAll.checked = n === PEN_COUNT; fAll.indeterminate = n > 0 && n < PEN_COUNT; }
+      if (c === currentPenCol) {
+        const mAll = document.getElementById('msow_all_chk');
+        const mLbl = document.getElementById('msow_all_lbl');
+        const mCnt = document.getElementById('msow_all_count');
+        if (mAll) { mAll.checked = n === PEN_COUNT; mAll.indeterminate = n > 0 && n < PEN_COUNT; }
+        if (mLbl) mLbl.classList.toggle('checked', n === PEN_COUNT);
+        if (mCnt) mCnt.textContent = `${n} / ${PEN_COUNT} ตัว`;
+      }
+    });
+  }
+
+  function toggleAllSows(col, checked) {
+    ensureSows();
+    const val = !!checked;
+    for (let i = 0; i < PEN_COUNT; i++) {
+      state.sows[col][i] = val;
+      const mChk = document.getElementById(`msow_${col}_${i}`);
+      const mLbl = document.getElementById(`msow_lbl_${col}_${i}`);
+      const fChk = document.getElementById(`fsow_${col}_${i}`);
+      const fCell = document.getElementById(`fsow_cell_${col}_${i}`);
+      if (mChk) mChk.checked = val;
+      if (mLbl) mLbl.classList.toggle('checked', val);
+      if (fChk) fChk.checked = val;
+      if (fCell) fCell.classList.toggle('checked', val);
+    }
+    updatePenSums({ sowTouched: true });
+    addLog(`คอกแถว ${col} (แม่ทั้งหมด)`, val ? `ติ๊กทั้งหมด (${PEN_COUNT})` : 'ยกเลิกทั้งหมด (0)');
+    saveState();
+  }
+
+  function onSowToggle(col, idx, checked) {
+    ensureSows();
+    state.sows[col][idx] = !!checked;
+    const mChk = document.getElementById(`msow_${col}_${idx}`);
+    const mLbl = document.getElementById(`msow_lbl_${col}_${idx}`);
+    const fChk = document.getElementById(`fsow_${col}_${idx}`);
+    const fCell = document.getElementById(`fsow_cell_${col}_${idx}`);
+    if (mChk) mChk.checked = !!checked;
+    if (mLbl) mLbl.classList.toggle('checked', !!checked);
+    if (fChk) fChk.checked = !!checked;
+    if (fCell) fCell.classList.toggle('checked', !!checked);
+    updatePenSums({ sowTouched: true });
+    addLog(`คอก ${col}${idx + 1} (แม่)`, checked ? 'มีแม่ (1)' : 'ไม่มีแม่ (0)');
+    saveState();
   }
 
   function updatePenSums(opts = {}) {
-    const { touchedCol = null, modeChanged = false } = opts;
-    const touched = touchedCol !== null || modeChanged;
+    const { touchedCol = null, modeChanged = false, sowTouched = false } = opts;
+    const touched = touchedCol !== null || modeChanged || sowTouched;
     const mode = getBarnMode();
-    if (!state.sows) state.sows = { A: [], B: [], C: [], D: [] };
+    ensureSows();
     let totalSows = 0, totalPiglets = 0;
     const sums = {};
 
     ['A','B','C','D'].forEach(c => {
-      let p = 0, s = 0, hasAny = false;
+      let p = 0, filled = 0, ticked = 0, hasAny = false;
       for (let i = 0; i < PEN_COUNT; i++) {
-        const has = state.grid[c][i] !== '';
-        state.sows[c][i] = has;
-        if (has) { p += Number(state.grid[c][i]) || 0; s += 1; hasAny = true; }
+        const v = state.grid[c][i];
+        if (v !== '') { p += Number(v) || 0; filled++; hasAny = true; }
+        if (state.sows[c][i]) ticked++;
       }
       sums[c] = { p, hasAny };
-      const dispSow = mode === 'RI' ? p : s;
+      const dispSow = mode === 'F' ? ticked : (mode === 'RI' ? p : filled);
       const dispPen = mode === 'RI' ? 0 : p;
       totalSows += dispSow; totalPiglets += dispPen;
       document.getElementById('sumPen' + c).textContent = dispPen;
-      document.getElementById('badgeSum' + c).textContent = mode === 'RI' ? `แม่ทดแทน ${p}` : `แม่ ${s} | ลูก ${p}`;
+      document.getElementById('sumSow' + c).textContent = dispSow;
+      document.getElementById('badgeSum' + c).textContent =
+        mode === 'RI' ? `แม่ทดแทน ${p}` : `แม่ ${dispSow} | ลูก ${p}`;
     });
 
     document.getElementById('totalAllSows').textContent = totalSows;
@@ -2534,10 +2668,9 @@
     } else if (mode === 'RI') {
       if (modeChanged) ['pigletA','pigletB','pigletC','pigletD','sowFarrow'].forEach(k => setSyncedPig(k, ''));
       if (totalSows > 0 || touched) setSyncedPig('sowRep', totalSows > 0 ? String(totalSows) : '');
-    } else if (mode === 'M') {
-      if (modeChanged) ['pigletA','pigletB','pigletC','pigletD','sowFarrow','sowRep'].forEach(k => setSyncedPig(k, ''));
     }
 
+    syncAllSowHeaderState();
     recalcPigDiffAndSums();
   }
 
@@ -2619,20 +2752,25 @@
       return o;
     };
 
+    const isF = !h.typeM && !h.typeRI;
     const cols = ['A', 'B', 'C', 'D'];
     let penRows = '';
-    const tot = { A: 0, B: 0, C: 0, D: 0 };
+    const tot = { A: [0, 0], B: [0, 0], C: [0, 0], D: [0, 0] };
     for (let i = 0; i < PEN_COUNT; i++) {
       let tr = '<tr>';
       cols.forEach(c => {
+        const sow = isF && !!(state.sows && state.sows[c] && state.sows[c][i]);
         const v = state.grid[c][i];
-        tot[c] += Number(v) || 0;
-        tr += `<td style="font-size:9.5px;font-weight:700;background:#f8fafc;">${c}${i + 1}</td><td class="num">${escapeHtml(v)}</td>`;
+        if (sow) tot[c][0] += 1;
+        tot[c][1] += Number(v) || 0;
+        tr += `<td class="${sow ? 'sow-on' : ''}" style="font-size:9.5px;font-weight:700;">${c}${i + 1}</td><td class="num">${escapeHtml(v)}</td>`;
       });
       penRows += tr + '</tr>';
     }
     let totRow = '<tr>';
-    cols.forEach(c => { totRow += `<td class="tot">รวม ${c}</td><td class="tot">${tot[c]}</td>`; });
+    cols.forEach(c => {
+      totRow += `<td class="tot">รวม ${c}${isF ? `<br><span style="font-size:6px;">แม่ ${tot[c][0]}</span>` : ''}</td><td class="tot">${tot[c][1]}</td>`;
+    });
     totRow += '</tr>';
 
     el.innerHTML = `
@@ -2676,6 +2814,7 @@
         </div>
 
         <div class="bp-colR">
+          ${isF ? '<div class="bp-legend"><i></i>เลขคอกที่ไฮไลท์สีเทา = มีแม่พันธุ์ในคอก (ไม่ไฮไลท์ = ไม่มีแม่)</div>' : ''}
           <div class="bp-fill gr">
             <table class="bp">
               <thead>
@@ -2857,6 +2996,7 @@
   function updateBarnType(field, checked) { 
     state.header.typeF = false; state.header.typeM = false; state.header.typeRI = false;
     state.header[field] = checked; 
+    applySowVisibility();
     updatePenSums({ modeChanged: true });
     renderMobilePenList();
     saveState(); 
@@ -2920,13 +3060,14 @@
       });
       downloadCSV(rows, `DB_Stock_${dateStamp}.csv`);
     } else if (type === 'pens') {
-      const rows = [['ReportID', 'Date', 'BarnName', 'Col', 'PenNo', 'PigletCount']];
+      const rows = [['ReportID', 'Date', 'BarnName', 'Col', 'PenNo', 'Sow', 'PigletCount']];
       reports.forEach(r => {
         const h = r.header || {};
         ['A','B','C','D'].forEach(c => {
           for (let i = 0; i < PEN_COUNT; i++) {
+            const sow = r.sows?.[c]?.[i] ? 1 : 0;
             const cnt = r.grid?.[c]?.[i] ?? '';
-            rows.push([r.reportId, h.date, h.barnName, c, i + 1, cnt]);
+            rows.push([r.reportId, h.date, h.barnName, c, i + 1, sow, cnt]);
           }
         });
       });
@@ -4160,7 +4301,7 @@
     });
   }
 
-  function openLoginModal() {
+function openLoginModal() {
     const users = loadAuthUsers();
     const quickWrap = document.getElementById('loginQuickWrap');
     const quickList = document.getElementById('loginQuickList');
@@ -4404,7 +4545,7 @@
 
   function downloadPdf() {
     if (!lastPdf) return;
-const url = URL.createObjectURL(lastPdf.blob);
+    const url = URL.createObjectURL(lastPdf.blob);
     const a = document.createElement('a');
     a.href = url; a.download = lastPdf.name;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
