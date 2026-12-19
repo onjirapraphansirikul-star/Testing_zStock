@@ -1,3 +1,6 @@
+นี่คือโค้ดทั้งหมดของไฟล์ HTML ที่รวมการปรับแก้ตาม 5 ข้อที่คุณต้องการเรียบร้อยแล้วครับ (คุณสามารถคัดลอกโค้ดทั้งหมดนี้ไปทับไฟล์เดิมของคุณได้ทันที)
+
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -1004,20 +1007,23 @@
   table.bq-t th { background: #e5e5e5 !important; font-weight: 800; font-size: 8.5px; padding: 2px 2px; }
   table.bq-t td.l { text-align: left; font-weight: 700; padding-left: 5px; }
   table.bq-t td.l.sm { font-size: 8px; }
+  table.bq-t td.l.two { font-size: 8.5px; line-height: 1.1; }
   table.bq-t td.n { font-size: 10.5px; font-weight: 800; }
   table.bq-t td.t { font-size: 9px; text-align: left; color: #333; white-space: normal;
     overflow-wrap: anywhere; word-break: break-word; line-height: 1.15; }
-  table.bq-t tbody tr:nth-child(even) td { background: #f6f6f6; }
+  table.bq-t td.t.doc { white-space: nowrap; font-size: 7.5px; letter-spacing: -0.15px; overflow: hidden; }
+  table.bq-t td.x { background: #b8b8b8 !important; }
+  table.bq-t tbody tr:nth-child(even) td:not(.x) { background: #f6f6f6; }
   table.bq-t tr.sum td { background: #d4d4d4 !important; font-weight: 800; font-size: 10px;
     border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; }
-  table.bq-t.pig tbody td { height: 6.4mm; }
-  table.bq-t.pig tbody tr.sum td { height: 6.8mm; }
-  table.bq-t.feed tbody td { height: 6mm; }
+  table.bq-t.pig tbody td { height: 6mm; }
+  table.bq-t.pig tbody tr.sum td { height: 6.4mm; }
+  table.bq-t.feed tbody td { height: 5.5mm; }
 
   /* ---------- บรรทัดหมายเหตุ ---------- */
   .bq-note { border: .75px solid #a3a3a3; border-radius: 0 0 3px 3px; padding: 0 6px 1px; margin-top: -1px; }
   .bq-note-t { font-size: 8px; font-weight: 800; color: #444; padding-top: 2px; }
-  .bq-note .ln { border-bottom: .75px dotted #444; height: 5.4mm; line-height: 5.4mm;
+  .bq-note .ln { border-bottom: .75px dotted #444; height: 4.8mm; line-height: 4.8mm;
     font-size: 9.5px; overflow: hidden; white-space: nowrap; }
   .bq-note .ln:last-child { border-bottom: none; }
 
@@ -2672,7 +2678,7 @@
     renderSignCardsInto(grid, 'breed', state.signatures);
   }
 
-    function renderBreedPrintSheet() {
+  function renderBreedPrintSheet() {
     const el = document.getElementById('breedPrintSheet');
     if (!el) return;
     const h = state.header || {};
@@ -2715,16 +2721,20 @@
         leftRows += `<tr class="sum"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       } else {
         const d = r.key ? (pd[r.key] || {}) : {};
-        leftRows += `<tr><td class="l${r.small ? ' sm' : ''}">${escapeHtml(r.label)}</td><td></td><td class="n">${nv(d.counted)}</td><td></td><td class="t">${escapeHtml(r.c || '')}</td><td></td><td class="t">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
+        const isSowRow = /^แม่ซองยืน/.test(r.label);
+        const lblHtml = isSowRow
+          ? escapeHtml(r.label).replace('แม่ซองยืน ', 'แม่ซองยืน<br>')
+          : escapeHtml(r.label);
+        leftRows += `<tr><td class="l${r.small ? ' sm' : ''}${isSowRow ? ' two' : ''}">${lblHtml}</td><td${r.key ? ' class="x"' : ''}></td><td class="n">${nv(d.counted)}</td><td></td><td class="t">${escapeHtml(r.c || '')}</td><td></td><td class="t doc">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
       }
     });
 
-    const COLG = '<colgroup><col style="width:17%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col style="width:8%"></colgroup>';
+    const COLG = '<colgroup><col style="width:16%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:16%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup>';
     const FEED_ITEMS = ['ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า', ''];
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
       const rp = nv(f.report), ct = nv(f.counted);
-      feedRows += `<tr><td class="n">${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${fd(calc(rp, ct))}</td><td class="t">${escapeHtml(f.causeIn || '')}</td><td class="t">${escapeHtml(f.causeOut || '')}</td><td class="t">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
+      feedRows += `<tr><td class="n">${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${fd(calc(rp, ct))}</td><td class="t">${escapeHtml(f.causeIn || '')}</td><td class="t">${escapeHtml(f.causeOut || '')}</td><td class="t doc">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
     });
 
     const pigLines = [];
@@ -2790,7 +2800,7 @@
               </thead>
               <tbody>${leftRows}</tbody>
             </table>
-            <div class="bq-note"><div class="bq-note-t">หมายเหตุ / ระบุสาเหตุผลต่าง (สุกร)</div>${mkLines(pigLines, 3)}</div>
+            <div class="bq-note"><div class="bq-note-t">หมายเหตุ / ระบุสาเหตุผลต่าง (สุกร)</div>${mkLines(pigLines, 4)}</div>
           </div>
 
           <div class="bq-block">
@@ -2803,7 +2813,7 @@
               </thead>
               <tbody>${feedRows}</tbody>
             </table>
-            <div class="bq-note"><div class="bq-note-t">หมายเหตุ (อาหาร)</div>${mkLines(feedLines, 2)}</div>
+            <div class="bq-note"><div class="bq-note-t">หมายเหตุ (อาหาร)</div>${mkLines(feedLines, 4)}</div>
           </div>
         </div>
 
@@ -4301,11 +4311,11 @@
       quickWrap.style.display = 'block';
       quickList.innerHTML = users.map(u => `
         <button type="button" class="login-chip" onclick="fillLoginUser('${escapeHtml(u.name)}', '${escapeHtml(u.role)}')">
-          👤 ${escapeHtml(u.name)} (${ROLE_LABELS[u.role] || u.role})
-        </button>
+          👤  ${escapeHtml(u.name)} (${ROLE_LABELS[u.role] || u.role})
+</button>
       `).join('');
     } else quickWrap.style.display = 'none';
-if (currentUser) {
+    if (currentUser) {
       document.getElementById('login_username').value = currentUser.name;
       document.getElementById('login_role').value = currentUser.role;
     }
