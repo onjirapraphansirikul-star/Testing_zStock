@@ -959,6 +959,8 @@
 
     #breedPrintSheet { display: none; }
     @media print {
+      html { background: #fff !important; }
+  body.mode-breed #breedApp > *:not(#breedPrintSheet) { display: none !important; }
   body.mode-breed #breedPrintSheet {
     height: 283mm; display: flex !important; flex-direction: column;
     font-size: 9.5px; color: #000; overflow: hidden;
