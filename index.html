@@ -2693,15 +2693,15 @@
       { key: 'pigletC', label: 'ลูกสุกร แถว C', c: 'ตาย', d: 'ใบโอนย้าย' },
       { key: 'pigletD', label: 'ลูกสุกร แถว D', c: 'จับออก', d: 'ใบขออนุมัติฯ' },
       { sum: 'piglet', keys: ['pigletA','pigletB','pigletC','pigletD'], label: 'รวมลูกสุกร' },
-      { key: 'boar', label: 'พ่อพันธุ์', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
-      { key: 'boarRep', label: 'พ่อพันธุ์เตรียมทดแทน', c: 'โอนออก', d: 'โอนไปขาย' },
-      { label: '', c: 'คัดทิ้ง', d: 'โอนออก/ย้าย' },
-      { label: '', c: 'ตาย', d: 'ใบอนุมัติฯ' },
+      { key: 'boar', label: 'พ่อพันธุ์', c: 'รับเข้า', d: 'ใบเคลื่อนย้ายฯ' },
+      { key: 'boarRep', label: 'พ่อพันธุ์เตรียมทดแทน', c: 'โอนออก', d: 'ใบโอนย้าย' },
+      { label: '', c: 'คัดทิ้ง', d: 'ใบขออนุมัติฯ' },
+      { label: '', c: 'ตาย', d: '' },
       { sum: 'boar', keys: ['boar','boarRep'], label: 'รวมพ่อพันธุ์' },
-      { key: 'sow1', label: 'แม่ซองยืน แถว 1', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
-      { key: 'sow2', label: 'แม่ซองยืน แถว 2', c: 'โอนออก', d: 'โอนไปขาย' },
-      { key: 'sow3', label: 'แม่ซองยืน แถว 3', c: 'คัดทิ้ง', d: 'โอนออก/ย้าย' },
-      { key: 'sow4', label: 'แม่ซองยืน แถว 4', c: 'ตาย', d: 'ใบอนุมัติฯ' },
+      { key: 'sow1', label: 'แม่ซองยืน แถว 1', c: 'รับเข้า', d: 'ใบเคลื่อนย้ายฯ' },
+      { key: 'sow2', label: 'แม่ซองยืน แถว 2', c: 'โอนออก', d: 'ใบโอนย้าย' },
+      { key: 'sow3', label: 'แม่ซองยืน แถว 3', c: 'คัดทิ้ง', d: 'ใบขออนุมัติฯ' },
+      { key: 'sow4', label: 'แม่ซองยืน แถว 4', c: 'ตาย', d: '' },
       { key: 'sowFarrow', label: 'แม่ซองคลอด', c: '', d: '' },
       { key: 'sowRep', label: 'แม่พันธุ์เตรียมทดแทน', small: true, c: '', d: '' },
       { sum: 'sow', keys: ['sow1','sow2','sow3','sow4','sowFarrow','sowRep'], label: 'รวมแม่พันธุ์' }
@@ -2723,7 +2723,7 @@
     });
 
     const COLG = '<colgroup><col style="width:19%"><col style="width:10%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup>';
-    const FEED_ITEMS = ['', 'ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า'];
+    const FEED_ITEMS = ['ใบเบิกวัตถุดิบฯ', 'ใบโอนย้าย', 'ใบโอนสินค้า', ''];
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
       const rp = nv(f.report), ct = nv(f.counted);
@@ -2811,9 +2811,9 @@
           <div class="bp-fill gr">
             <table class="bp">
               <thead>
-                <tr><th colspan="8">คอกสุกรรายตัว (A - D)</th></tr>
+                <tr><th colspan="8">แม่พันธุ์เล้าเตียมทดแทน / ลูกเล้าคลอด</th></tr>
                 <tr><th colspan="2">A</th><th colspan="2">B</th><th colspan="2">C</th><th colspan="2">D</th></tr>
-                <tr><th>คอก</th><th>จ.น.</th><th>คอก</th><th>จ.น.</th><th>คอก</th><th>จ.น.</th><th>คอก</th><th>จ.น.</th></tr>
+                <tr><th>A</th><th>จ.น.</th><th>B</th><th>จ.น.</th><th>C</th><th>จ.น.</th><th>D</th><th>จ.น.</th></tr>
               </thead>
               <tbody>${penRows}</tbody>
               <tfoot>${totRow}</tfoot>
