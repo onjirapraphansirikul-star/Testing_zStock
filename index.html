@@ -1,3 +1,6 @@
+นี่คือโค้ดทั้งหมดของระบบตรวจนับสุกรพันธุ์และสุกรขุน ที่รวมการปรับแต่งทุกส่วนตามที่คุณต้องการไว้ครบถ้วนในไฟล์เดียวครับ (คุณสามารถคัดลอกโค้ดทั้งหมดนี้ไปบันทึกเป็นไฟล์ `.html` เช่น `index.html` แล้วเปิดใช้งานผ่านเบราว์เซอร์ได้เลยครับ):
+
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -419,7 +422,8 @@
     .diff-zero { color: var(--success); }
     .diff-nonzero { color: var(--danger); background: #fef2f2; }
 
-    @media screen and (max-width: 768px) {
+    /* Mobile Cards / หน้าจอคอมพิวเตอร์แบบการ์ด */
+    @media screen {
       table.mobile-cards thead { display: none; }
       table.mobile-cards, table.mobile-cards tbody { display: block; width: 100%; }
       table.mobile-cards tr {
@@ -1016,46 +1020,80 @@
     @media print {
       html { background: #fff !important; }
       body.mode-breed #breedApp > *:not(#breedPrintSheet) { display: none !important; }
-      body.mode-breed #breedPrintSheet { display: flex !important; flex-direction: column; width: 100%; height: 282mm; color: #000; font-size: 9px; overflow: hidden; }
+      body.mode-breed #breedPrintSheet { display: flex !important; flex-direction: column; width: 100%; height: 282mm; color: #000; font-size: 9.5px; overflow: hidden; }
+
       .bp-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2px; }
-      .bp-head .co { font-size: 16px; font-weight: 800; letter-spacing: .2px; }
+      .bp-head .co { font-size: 16px; font-weight: 800; }
       .bp-head > span:last-child { font-size: 11px; }
-      .bp-sub { font-size: 12.5px; font-weight: 800; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 2px solid #000; }
-      .bp-meta { display: flex; flex-wrap: wrap; gap: 3px 22px; font-size: 10.5px; margin-bottom: 5px; }
+      .bp-sub { font-size: 12.5px; font-weight: 800; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1.5px solid #000; }
+      .bp-meta { display: flex; flex-wrap: wrap; gap: 3px 22px; font-size: 11px; margin-bottom: 5px; }
       .bp-meta b { font-weight: 700; }
-      .bp-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 5px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+
+      .bp-cols { display: grid; grid-template-columns: 1.7fr 1fr; gap: 5px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
       .bp-colL, .bp-colR { display: flex; flex-direction: column; min-height: 0; }
       .bp-fill { display: flex; min-height: 0; }
       .bp-fill > table.bp { height: 100%; margin-bottom: 0; }
       .bp-fill.g3, .bp-fill.g1 { flex: 0 0 auto; }
       .bp-colL .bp-fill > table.bp { height: auto; }
-      .bp-colL table.bp td { height: 6.2mm; }
-      .bp-colL table.bp th { height: 8mm; }
+      .bp-colL table.bp td { height: 6.4mm; }
+      .bp-colL table.bp th { height: 7.5mm; }
       .bp-colL .bp-lines { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
       .bp-colL .bp-lines .ln { flex: 1 1 0; min-height: 5.5mm; }
       .bp-fill.gr { flex: 1 1 0; }
-      .bp-sec { font-size: 9.5px; font-weight: 800; margin: 4px 0 0 0; }
+      .bp-sec { font-size: 10px; font-weight: 800; margin: 4px 0 0 0; }
       .bp-lines { margin-bottom: 3px; }
-      .bp-lines .ln { border-bottom: 1px solid #000; min-height: 6mm; font-size: 9.5px; padding: 1px 2px; line-height: 1.35; }
+      .bp-lines .ln { border-bottom: 1px solid #000; min-height: 6mm; font-size: 10px; padding: 1px 2px; line-height: 1.35; }
       .bp-bottom { margin-top: auto; padding-top: 5px; }
+
+      /* ลายเซ็น: แยกเป็นกล่อง มีช่องว่างคั่น */
+      #breedPrintSheet table.print-sign-tbl { border-collapse: separate; border-spacing: 5px 0; width: 100%; margin-top: 0; }
       #breedPrintSheet table.print-sign-tbl td { padding: 3px 4px 4px 4px; }
       #breedPrintSheet .ps-sig-area { height: 44px; }
       #breedPrintSheet .ps-sig-area img { max-height: 42px; }
       #breedPrintSheet .ps-role { font-size: 10.5px; }
       #breedPrintSheet .ps-name { font-size: 9px; }
       #breedPrintSheet .ps-date { font-size: 9.5px; }
+
+      /* ตาราง: ขาวดำ หัวเทาอ่อน */
       table.bp { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4px; }
-      table.bp th, table.bp td { border: 1px solid #222; padding: 1px 3px; font-size: 9px; text-align: center; vertical-align: middle; overflow: hidden; }
-      table.bp th { background: #cfe8cb !important; font-weight: 800; font-size: 8.6px; line-height: 1.2; white-space: nowrap; padding: 2px 1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.bp th, table.bp td { border: 1px solid #000; padding: 1px 3px; font-size: 9.5px; text-align: center; vertical-align: middle; overflow: hidden; }
+      table.bp th { background: #e5e7eb !important; font-weight: 800; font-size: 9px; line-height: 1.2; white-space: nowrap; padding: 2px 1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.l { text-align: left; font-weight: 600; padding-left: 4px; }
-      table.bp td.small { font-size: 7.5px; white-space: nowrap; }
-      table.bp td.num { font-size: 10px; font-weight: 700; }
-      table.bp tr.sumrow td { background: #e5e7eb !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.bp td.small { font-size: 8px; white-space: nowrap; }
+      table.bp td.num { font-size: 10.5px; font-weight: 700; }
+      table.bp tr.sumrow td { background: #f1f1f1 !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table.bp td.sow-on { background: #d1d5db !important; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      table.bp td.tot { background: #cfe8cb !important; font-size: 9.5px; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .bp-note { border-bottom: 1px dotted #000; min-height: 13px; font-size: 8.5px; padding: 1px 2px; margin-bottom: 2px; }
+      table.bp td.tot { background: #e5e7eb !important; font-size: 10px; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      /* ===== ช่องห้ามกรอก (PigPro ของแถวลูก A-D, แม่ซอง 1-4, แม่ซองคลอด) = เทาเข้ม ===== */
+      .bp-fill.g3 table.bp tbody tr:nth-child(-n+4) td:nth-child(2),
+      .bp-fill.g3 table.bp tbody tr:nth-child(n+10):nth-child(-n+14) td:nth-child(2) {
+        background: #3a3a3a !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+
+      .bp-note { border-bottom: 1px dotted #000; min-height: 13px; font-size: 9px; padding: 1px 2px; margin-bottom: 2px; }
       .bp-legend { font-size: 8.5px; margin: 0 0 4px 0; }
       .bp-legend i { display: inline-block; width: 10px; height: 8px; background: #d1d5db; border: 1px solid #000; vertical-align: middle; margin-right: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* สไตล์เพิ่มเติมสำหรับคอมพิวเตอร์ (หน้าจอกว้าง >= 1000px) */
+    #mobilePenContainer { display: block; }
+    @media screen and (min-width: 1000px) {
+      .app-container { max-width: 1320px; }
+      #breedApp.view-main .print-2col {
+        display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+        gap: 12px; align-items: start;
+      }
+      #breedApp.view-main #tabPigs,
+      #breedApp.view-main #tabFeed,
+      #breedApp.view-main #tabPens { display: block; }
+
+      #mobilePenContainer { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      #mobilePenContainer .sow-all-mobile-bar { grid-column: 1 / -1; }
+      #mobilePenContainer .mobile-pen-item { margin-bottom: 0; }
+      .btn { padding: 10px 14px; font-size: 0.88rem; }
+      .cell-input { padding: 9px 6px; }
     }
   </style>
 </head>
@@ -1105,7 +1143,7 @@
 </div>
 
 <!-- ==================== ระบบที่ 1: หมูพันธุ์ ==================== -->
-<div id="breedApp" class="app-container" style="display:none;">
+<div id="breedApp" class="app-container view-main" style="display:none;">
   <div class="top-bar no-print">
     <div>
       <div class="top-left-row">
@@ -2721,7 +2759,7 @@
       document.getElementById('fullPenTableWrap').style.display = 'block';
       return;
     }
-    wrap.style.display = 'block';
+    wrap.style.display = '';
     document.getElementById('fullPenTableWrap').style.display = 'none';
     wrap.innerHTML = '';
 
@@ -3190,6 +3228,10 @@
   function updateNote(key, val) { state[key] = val; saveState(); }
 
   function switchTab(tab, btn) {
+    document.getElementById('breedApp').classList.toggle('view-main', ['pigs','pens','feed'].includes(tab));
+    const secId = { pigs:'tabPigs', pens:'tabPens', feed:'tabFeed' }[tab];
+    if (secId && window.innerWidth >= 1000) document.getElementById(secId).scrollIntoView({ behavior:'smooth', block:'start' });
+
     document.querySelectorAll('#breedApp .nav-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('#breedApp .tab-pane').forEach(p => p.classList.remove('active'));
@@ -3235,7 +3277,41 @@
     const reports = getAllReportsForExport();
     if (reports.length === 0) return alert('ยังไม่มีข้อมูลสำหรับส่งออกครับ');
     const dateStamp = new Date().toISOString().slice(0, 10);
-    // ... (ระบบส่งออก CSV ของ breed เหมือนเดิม)
+    if (type === 'stock') {
+      const rows = [
+        ['ReportID', 'Date', 'PromoteFarm', 'FarmerName', 'CV', 'BarnName', 'TypeF', 'TypeM', 'TypeRI', 'ItemKey', 'PigPro', 'Counted', 'Cause']
+      ];
+      reports.forEach(r => {
+        const h = r.header || {};
+        Object.keys(r.pigData || {}).forEach(k => {
+          const p = r.pigData[k];
+          rows.push([r.reportId, h.date, getPromoteFarmDisplay(h), h.farmerName, h.cv, h.barnName, h.typeF?1:0, h.typeM?1:0, h.typeRI?1:0, k, p.pigpro||'', p.counted||'', p.cause||'']);
+        });
+      });
+      downloadCSV(rows, `DB_Stock_${dateStamp}.csv`);
+    } else if (type === 'pens') {
+      const rows = [['ReportID', 'Date', 'BarnName', 'Col', 'PenNo', 'Sow', 'PigletCount']];
+      reports.forEach(r => {
+        const h = r.header || {};
+        ['A','B','C','D'].forEach(c => {
+          for (let i = 0; i < PEN_COUNT; i++) {
+            const sow = r.sows?.[c]?.[i] ? 1 : 0;
+            const cnt = r.grid?.[c]?.[i] ?? '';
+            rows.push([r.reportId, h.date, h.barnName, c, i + 1, sow, cnt]);
+          }
+        });
+      });
+      downloadCSV(rows, `DB_Pens_${dateStamp}.csv`);
+    } else if (type === 'logs') {
+      const rows = [['ReportID', 'Date', 'BarnName', 'Time', 'Section', 'Value']];
+      reports.forEach(r => {
+        const h = r.header || {};
+        (r.logs || []).forEach(l => {
+          rows.push([r.reportId, h.date, h.barnName, l.time, l.section, l.value]);
+        });
+      });
+      downloadCSV(rows, `DB_Logs_${dateStamp}.csv`);
+    }
   }
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -4067,7 +4143,32 @@
     const reports = getFatAllReportsForExport();
     if (reports.length === 0) return alert('ยังไม่มีข้อมูลหมูขุนสำหรับส่งออกครับ');
     const dateStamp = new Date().toISOString().slice(0, 10);
-    // ... (ระบบส่งออก CSV หมูขุนเหมือนเดิม)
+    if (type === 'stock') {
+      const rows = [['ReportID', 'Date', 'PromoteFarm', 'FarmerName', 'CV', 'BarnName', 'HouseNo', 'Book', 'Counted', 'PigDiffCause']];
+      reports.forEach(r => {
+        const h = r.header || {};
+        rows.push([r.reportId, h.date, getPromoteFarmDisplay(h), h.farmerName, h.cv, h.barnName, h.houseNo, r.pigSummary?.book || '', r.pigSummary?.counted || '', r.pigDiffCause || '']);
+      });
+      downloadCSV(rows, `DB_Fat_Stock_${dateStamp}.csv`);
+    } else if (type === 'pens') {
+      const rows = [['ReportID', 'Date', 'BarnName', 'HouseNo', 'PenNo', 'Count']];
+      reports.forEach(r => {
+        const h = r.header || {};
+        (r.pens || []).forEach((val, i) => {
+          rows.push([r.reportId, h.date, h.barnName, h.houseNo, i + 1, val]);
+        });
+      });
+      downloadCSV(rows, `DB_Fat_Pens_${dateStamp}.csv`);
+    } else if (type === 'logs') {
+      const rows = [['ReportID', 'Date', 'BarnName', 'HouseNo', 'Time', 'Section', 'Value']];
+      reports.forEach(r => {
+        const h = r.header || {};
+        (r.logs || []).forEach(l => {
+          rows.push([r.reportId, h.date, h.barnName, h.houseNo, l.time, l.section, l.value]);
+        });
+      });
+      downloadCSV(rows, `DB_Fat_Logs_${dateStamp}.csv`);
+    }
   }
 
   function renderFatPrintSheet(reportData = fatState) {
@@ -4389,7 +4490,7 @@
     const file = fileInput.files[0];
     fileInput.value = '';
     if (!file) return;
-    readImageDownscaled(file, 500, function (dataUrl) {
+	readImageDownscaled(file, 500, function (dataUrl) {
       const targetState = mode === 'breed' ? state : fatState;
       const slot = sigHolder(mode, roleKey);
       slot.img = dataUrl;
@@ -4491,7 +4592,7 @@
     });
   }
 
-function openLoginModal() {
+  function openLoginModal() {
     const users = loadAuthUsers();
     const quickWrap = document.getElementById('loginQuickWrap');
     const quickList = document.getElementById('loginQuickList');
@@ -4755,6 +4856,19 @@ function openLoginModal() {
   window.addEventListener('load', () => { if (navigator.onLine) ensurePdfLibs().catch(() => {}); });
   window.addEventListener('online', updateNetworkUI);
   window.addEventListener('offline', updateNetworkUI);
+
+  // สคริปต์เสริมสำหรับการกด Enter เลื่อนช่องและการคลิกเลือกตัวเลขทั้งหมดอัตโนมัติ
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.matches('.cell-input')) return;
+    const app = e.target.closest('#breedApp, #fatApp');
+    if (!app) return;
+    const f = [...app.querySelectorAll('.cell-input')].filter(x => x.offsetParent !== null);
+    const i = f.indexOf(e.target);
+    if (i >= 0 && f[i + 1]) { e.preventDefault(); f[i + 1].focus(); }
+  });
+  document.addEventListener('focusin', e => {
+    if (e.target.matches('.cell-input, .mobile-pen-input, .fat-single-input')) e.target.select?.();
+  });
 
   [initRender, initFatRender, updateHomeMeta, updateAuthUI].forEach(fn => {
     try { fn(); } catch (e) { console.error('init error in ' + fn.name, e); }
