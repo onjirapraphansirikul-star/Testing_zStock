@@ -1432,7 +1432,7 @@
 
         <div class="field" style="margin-top:10px;">
           <label>สาเหตุผลต่างพันธุ์สัตว์:</label>
-          <textarea class="field-textarea" id="fat_pigDiffCause" rows="3" placeholder="ระบุสาเหตุผลต่างพันธุ์สัตว์ (ถ้ามี)..." onchange="fatUpdateField('pigDiffCause', this.value)"></textarea>
+          <div id="fat_pigCauseWrap"></div>
         </div>
         <input type="text" class="note-box" id="fat_pigNote" placeholder="หมายเหตุ (สุกร): ระบุเพิ่มเติม..." onchange="fatUpdateField('pigNote', this.value)" />
       </div>
@@ -2273,6 +2273,7 @@
   };
   const FEED_CAUSE_OPTS = ['ซื้อ','ย้ายเข้า','เบิกใช้','ย้ายออก'];
   const FEED_IN_TYPES = ['ซื้อ','ย้ายเข้า'];
+  const FAT_PIG_CAUSE_OPTS = ['ซื้อ/คลอด/รับเข้า','โอนระหว่างโครงการ','ย้ายระหว่างเล้า','ขายสุกร','ขายคัดทิ้ง, ขายซาก','ตายทำลาย'];
 
   function sanitizeSigned(v) {
     v = String(v ?? '').replace(/[^0-9.\-+]/g, '');
@@ -2283,17 +2284,16 @@
   function causesText(list) {
     return (list || []).filter(c => c.type).map(c => c.qty ? `${c.type} ${c.qty}` : c.type).join(', ');
   }
-  function adjDiff(rep, cnt) {            // ผลต่าง = รายงาน − นับได้ (ไม่รวมสาเหตุ)
+  function adjDiff(rep, cnt) {            // ผลต่าง = รายงาน − นับได้ ตามที่คุณสั่ง
     if (rep === '' && cnt === '') return '';
     return Math.round(((Number(rep) || 0) - (Number(cnt) || 0)) * 10000) / 10000;
   }
   function diffHtml(rep, cnt, causes) {
     const d = adjDiff(rep, cnt);
     if (d === '') return { d, html: '' };
-    const r = Number(rep) || 0, c = Number(cnt) || 0, cs = causesSum(causes);
-    const hasCause = (causes || []).some(x => x.qty !== '' && x.qty !== undefined);
-    const exp = Math.round((r + cs) * 10000) / 10000;
-    return { d, html: sum + (d > 0 ? '+' + d : d) };
+    const causeStr = causesText(causes);
+    const expText = causeStr ? `<span class="diff-exp">สาเหตุ: ${escapeHtml(causeStr)}</span>` : '';
+    return { d, html: `${expText}${d > 0 ? '+' + d : d}` };
   }
 
   function causeTarget(ctx) {
@@ -2315,6 +2315,10 @@
       const f = state.feedData[+id];
       if (!Array.isArray(f.causes)) f.causes = [];
       t = { obj: f, opts: FEED_CAUSE_OPTS, save: () => saveState(), recalc: recalcFeedDiffs, log: addLog, label: `อาหาร เบอร์ ${f.code || (+id + 1)}` };
+    } else if (k === 'fatpig') {
+      if (!fatState.pigSummary.causes) fatState.pigSummary.causes = [];
+      t = { obj: fatState.pigSummary, opts: FAT_PIG_CAUSE_OPTS, save: () => fatSaveState(), recalc: recalcFatPigDiff,
+            log: fatAddLog, label: `สาเหตุสุกรขุน หลังที่ ${fatState.activeHouse + 1}` };
     } else {
       const f = fatState.feeds[+id];
       if (!Array.isArray(f.causes)) f.causes = [];
@@ -2325,6 +2329,10 @@
   }
 
   function syncCauseCompat(ctx, obj) {
+    if (ctx.startsWith('fatpig:')) { 
+      obj.pigDiffCause = (obj.causes || []).filter(c => c.type).map(c => c.qty ? `${c.type} ${c.qty}` : c.type).join('\n');
+      return; 
+    }
     if (ctx.startsWith('pig:')) { obj.cause = causesText(obj.causes); return; }
     obj.causeIn  = causesText(obj.causes.filter(c => FEED_IN_TYPES.includes(c.type)));
     obj.causeOut = causesText(obj.causes.filter(c => c.type && !FEED_IN_TYPES.includes(c.type)));
@@ -2520,7 +2528,7 @@
               onchange="onPigSumCommit('${row.isSum}','pigpro',this,'${row.label} (PigPro)')" />
           </td>
           <td class="col-num" data-label="รวมนับได้" id="pig_sum_cnt_${row.isSum}"></td>
-          <td class="diff-cell col-diff" data-label="ผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
+          <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
           <td class="col-cause" data-label="สาเหตุผลต่าง">${causeBox('pig:' + row.isSum)}</td>
         `;
       } else {
@@ -2804,7 +2812,7 @@
     const isFarm = isFarmSelected(pf);
     const isF = !h.typeM && !h.typeRI;
     const nv = v => (v === '' || v === undefined || v === null) ? '' : Number(v);
-    const fd = d => adjDiff(d !== '' ? d : '', '', []); // ใช้ฟังก์ชัน adjDiff เพื่อให้สอดคล้องกัน
+    const fd = d => adjDiff(d !== '' ? d : '', ''); 
     const calc = (a, b) => (a === '' && b === '') ? '' : ((Number(a) || 0) - (Number(b) || 0));
     const cb = (on, txt) => `<span class="bq-type"><i class="bq-cb${on ? ' on' : ''}"></i>${txt}</span>`;
 
@@ -2835,7 +2843,7 @@
         let tot = 0, has = false;
         r.keys.forEach(k => { const v = (pd[k] || {}).counted; if (v !== '' && v !== undefined) { tot += Number(v) || 0; has = true; } });
         const pro = nv(g.pigpro), cnt = has ? tot : '';
-        const diffVal = adjDiff(pro, cnt, g.causes);
+        const diffVal = adjDiff(pro, cnt);
         leftRows += `<tr class="sum"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${diffVal === '' ? '' : (diffVal > 0 ? '+' + diffVal : diffVal)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       } else {
         const d = r.key ? (pd[r.key] || {}) : {};
@@ -2852,7 +2860,7 @@
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
       const rp = nv(f.report), ct = nv(f.counted);
-      const diffVal = adjDiff(rp, ct, f.causes);
+      const diffVal = adjDiff(rp, ct);
       feedRows += `<tr><td class="n">${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${diffVal === '' ? '' : (diffVal > 0 ? '+' + diffVal : diffVal)}</td><td class="t">${escapeHtml(f.causeIn || '')}</td><td class="t">${escapeHtml(f.causeOut || '')}</td><td class="t doc">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
     });
 
@@ -3261,7 +3269,7 @@
         farmerName: keepHeader ? (keepHeader.farmerName || '') : '',
         barnName: '', cv: keepHeader ? (keepHeader.cv || '') : '', houseNo: ''
       },
-      pigSummary: { book: '', counted: '' },
+      pigSummary: { book: '', counted: '', causes: [] },
       pigDiffCause: '', pigNote: '',
       pens: Array(FAT_PEN_COUNT).fill(''),
       feeds: Array.from({ length: FAT_FEED_ROW_COUNT }, () => ({ code: '', book: '', counted: '', causeIn: '', causeOut: '', causes: [] })),
@@ -3281,7 +3289,8 @@
   function fatFixHouse(b) {
     b.header = Object.assign({ barnName: '', cv: '', houseNo: '' }, b.header || {});
     b.pens = padArray(b.pens, FAT_PEN_COUNT, '');
-    b.pigSummary = Object.assign({ book: '', counted: '' }, b.pigSummary || {});
+    b.pigSummary = Object.assign({ book: '', counted: '', causes: [] }, b.pigSummary || {});
+    if (!Array.isArray(b.pigSummary.causes)) b.pigSummary.causes = [];
     ['pigDiffCause','pigNote','feedDiffCause','comments'].forEach(k => { if (typeof b[k] !== 'string') b[k] = ''; });
     if (!Array.isArray(b.feeds) || b.feeds.length === 0) {
       b.feeds = createFatInitialState().feeds;
@@ -3568,7 +3577,6 @@
     if (fBarn) fBarn.value = fatState.header.barnName || '';
     document.getElementById('fat_hdr_cv').value = fatState.header.cv || '';
     document.getElementById('fat_hdr_houseNo').value = fatState.header.houseNo || '';
-    document.getElementById('fat_pigDiffCause').value = fatState.pigDiffCause || '';
     document.getElementById('fat_pigNote').value = fatState.pigNote || '';
     document.getElementById('fat_feedDiffCause').value = fatState.feedDiffCause || '';
     document.getElementById('fat_gsheetUrlInput').value = fatGetGSheetUrl();
@@ -3584,17 +3592,18 @@
     bookInp.dataset.prev = fatState.pigSummary.book || '';
     cntInp.value = fatState.pigSummary.counted || '';
     cntInp.dataset.prev = fatState.pigSummary.counted || '';
+    document.getElementById('fat_pigCauseWrap').innerHTML = causeBox('fatpig:0');
     recalcFatPigDiff();
   }
 
   function recalcFatPigDiff() {
     const b = fatState.pigSummary.book === '' ? null : Number(fatState.pigSummary.book);
     const c = fatState.pigSummary.counted === '' ? null : Number(fatState.pigSummary.counted);
-    const diff = (b !== null || c !== null) ? ((b || 0) - (c || 0)) : '';
+    const { d, html } = diffHtml(fatState.pigSummary.book, fatState.pigSummary.counted, fatState.pigSummary.causes);
     const diffEl = document.getElementById('fat_pig_diff');
     if (diffEl) {
-      diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
-      diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
+      diffEl.innerHTML = html;
+      diffEl.className = 'diff-cell col-diff ' + (d === '' ? '' : (d === 0 ? 'diff-zero' : 'diff-nonzero'));
     }
   }
 
@@ -4012,7 +4021,7 @@
       const hd = h.header || {};
       const fSig = h.farmerSig || {};
       const b = num(h.pigSummary.book), c = num(h.pigSummary.counted);
-      const pd = adjDiff(b, c, []);
+      const pd = adjDiff(b, c);
       const cause = String(h.pigDiffCause || '').split('\n').filter(x => x.trim() !== '');
       if ((h.pigNote || '').trim()) cause.push(h.pigNote.trim());
 
@@ -4028,7 +4037,7 @@
       const fc = [];
       h.feeds.forEach((f, i) => {
         const fb = num(f.book), fn = num(f.counted);
-        const fd = adjDiff(fb, fn, f.causes);
+        const fd = adjDiff(fb, fn);
         feed += `<tr><td class="c">${escapeHtml(f.code || '')}</td><td class="c">${fb}</td><td class="c">${fn}</td><td class="c">${fd === '' ? '' : (fd > 0 ? '+' + fd : fd)}</td></tr>`;
         if (f.causeIn || f.causeOut) {
           fc.push(`${f.code ? 'เบอร์ ' + f.code : '#' + (i + 1)}: ` + [f.causeIn ? 'รับเข้า: ' + f.causeIn : '', f.causeOut ? 'ใช้ไป: ' + f.causeOut : ''].filter(Boolean).join(', '));
