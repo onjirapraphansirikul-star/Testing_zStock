@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -424,6 +423,21 @@
     .diff-cell { font-weight: 700; font-family: monospace; font-size: 1rem; }
     .diff-zero { color: var(--success); }
     .diff-nonzero { color: var(--danger); background: #fef2f2; }
+
+    /* Cause Row UI Components */
+    .cause-box { width: 100%; }
+    .cause-row { display: flex; gap: 4px; margin-bottom: 5px; align-items: center; }
+    .cause-row select { flex: 1; width: auto; min-width: 0; padding: 7px 6px; font-size: 0.85rem; }
+    .cause-qty { width: 84px !important; flex: none; }
+    .cause-qty.pos { color: #15803d; }
+    .cause-qty.neg { color: #b91c1c; }
+    .cause-sign, .cause-del, .cause-add {
+      border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 8px;
+      padding: 7px 9px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+    }
+    .cause-add { width: 100%; background: #eff6ff; color: #1d4ed8; border-style: dashed; font-size: 0.82rem; }
+    .cause-add:disabled { opacity: 0.45; cursor: not-allowed; }
+    .diff-exp { display: block; font-size: 0.72rem; font-weight: 600; color: #64748b; font-family: inherit; margin-bottom: 2px; }
 
     /* Mobile Cards */
     @media screen {
@@ -1200,11 +1214,7 @@
               <th rowspan="2" style="width:16%;">รายงาน</th>
               <th rowspan="2" style="width:16%;">นับได้</th>
               <th rowspan="2" style="width:14%;">ผลต่าง</th>
-              <th colspan="2" style="width:36%;">สาเหตุผลต่าง</th>
-            </tr>
-            <tr>
-              <th style="width:18%;">รับเข้า</th>
-              <th style="width:18%;">ใช้ไป</th>
+              <th style="width:36%;">สาเหตุผลต่าง</th>
             </tr>
           </thead>
           <tbody id="feedTbody"></tbody>
@@ -1460,15 +1470,11 @@
         <table class="form-table mobile-cards" id="fatFeedTable">
           <thead>
             <tr>
-              <th rowspan="2" style="width:18%;">เบอร์</th>
-              <th rowspan="2" style="width:16%;">รายงาน</th>
-              <th rowspan="2" style="width:16%;">นับได้</th>
-              <th rowspan="2" style="width:14%;">ผลต่าง</th>
-              <th colspan="2" style="width:36%;">สาเหตุผลต่าง</th>
-            </tr>
-            <tr>
-              <th style="width:18%;">รับเข้า</th>
-              <th style="width:18%;">ใช้ไป</th>
+              <th style="width:18%;">เบอร์</th>
+              <th style="width:16%;">รายงาน</th>
+              <th style="width:16%;">นับได้</th>
+              <th style="width:14%;">ผลต่าง</th>
+              <th style="width:36%;">สาเหตุผลต่าง</th>
             </tr>
           </thead>
           <tbody id="fatFeedTbody"></tbody>
@@ -1916,11 +1922,14 @@
     const today = new Date().toISOString().slice(0, 10);
     const pigData = {};
     DEFAULT_PIG_ROWS.forEach(r => {
-      if (!r.isSum) pigData[r.key] = { pigpro: '', counted: '', cause: '', docName: '', docNo: '', docDate: '' };
-      else pigData[r.key] = { pigpro: '', cause: '' };
+      if (!r.isSum) {
+        pigData[r.key] = { pigpro: '', counted: '', cause: '', docName: '', docNo: '', docDate: '' };
+      } else {
+        pigData[r.key] = { pigpro: '', cause: '', causes: [] };
+      }
     });
     const feedData = Array.from({ length: FEED_ROW_COUNT }, () => ({
-      code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: ''
+      code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: '', causes: []
     }));
     const keepPF = keepHeader ? getPromoteFarmDisplay(keepHeader) : '';
     const fresh = {
@@ -1946,7 +1955,8 @@
     if (!base.header.promoteFarm) base.header.promoteFarm = getPromoteFarmDisplay(base.header);
     DEFAULT_PIG_ROWS.forEach(r => {
       if (r.isSum) {
-        if (!base.pigData[r.key]) base.pigData[r.key] = { pigpro: '', cause: '' };
+        if (!base.pigData[r.key]) base.pigData[r.key] = { pigpro: '', cause: '', causes: [] };
+        if (!Array.isArray(base.pigData[r.key].causes)) base.pigData[r.key].causes = [];
       } else {
         if (!base.pigData[r.key]) base.pigData[r.key] = { pigpro: '', counted: '', cause: '', docName: '', docNo: '', docDate: '' };
       }
@@ -1959,7 +1969,11 @@
     });
     if (!Array.isArray(base.feedData)) base.feedData = createInitialState().feedData;
     else {
-      base.feedData = base.feedData.map(f => Object.assign({ code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: '' }, f || {}));
+      base.feedData = base.feedData.map(f => {
+        const item = Object.assign({ code: '', report: '', counted: '', causeIn: '', causeOut: '', causeType: '', docName: '', docNo: '', docDate: '', causes: [] }, f || {});
+        if (!Array.isArray(item.causes)) item.causes = [];
+        return item;
+      });
     }
     base.signatures = normalizeSignaturesObj(obj && obj.signatures ? obj.signatures : base.signatures);
     return base;
@@ -2252,6 +2266,127 @@
   function sanitizeInt(val) { return String(val ?? '').replace(/[^0-9]/g, ''); }
   function sanitizeDecimal(val) { return String(val ?? '').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); }
 
+  /* ================= CAUSE DROPDOWN & CALC HELPER SYSTEM ================= */
+  const PIG_CAUSE_OPTS = {
+    piglet: ['คลอด','โอนระหว่างโครงการ','ย้ายระหว่างเล้า','หย่านม','ขายคัดทิ้ง, ขายซาก','ตายทำลาย'],
+    adult:  ['ซื้อ','โอนระหว่างโครงการ','ย้ายระหว่างเล้า','ขายสุกร','ขายคัดทิ้ง, ขายซาก','ตายทำลาย']
+  };
+  const FEED_CAUSE_OPTS = ['ซื้อ','ย้ายเข้า','เบิกใช้','ย้ายออก'];
+  const FEED_IN_TYPES = ['ซื้อ','ย้ายเข้า'];
+
+  function sanitizeSigned(v) {
+    v = String(v ?? '').replace(/[^0-9.\-+]/g, '');
+    const sign = /^[-+]/.test(v) ? v[0] : '';
+    return sign + v.replace(/[-+]/g, '').replace(/(\..*)\./g, '$1');
+  }
+  function causesSum(list) { return (list || []).reduce((a, c) => a + (Number(c.qty) || 0), 0); }
+  function causesText(list) {
+    return (list || []).filter(c => c.type).map(c => c.qty ? `${c.type} ${c.qty}` : c.type).join(', ');
+  }
+  function adjDiff(rep, cnt, causes) {
+    const has = rep !== '' || cnt !== '' || (causes || []).some(c => c.qty !== '' && c.qty !== undefined);
+    if (!has) return '';
+    return Math.round(((Number(rep) || 0) + causesSum(causes) - (Number(cnt) || 0)) * 10000) / 10000;
+  }
+  function diffHtml(rep, cnt, causes) {
+    const d = adjDiff(rep, cnt, causes);
+    if (d === '') return { d, html: '' };
+    const r = Number(rep) || 0, cs = causesSum(causes), c = Number(cnt) || 0;
+    const exp = Math.round((r + cs) * 10000) / 10000;
+    return { d, html: `<span class="diff-exp">${r} ${cs < 0 ? '−' : '+'} ${Math.abs(cs)} (สาเหตุ) = ${exp} · นับได้ ${c}</span>${d > 0 ? '+' + d : d}` };
+  }
+
+  function causeTarget(ctx) {
+    const [k, id] = ctx.split(':');
+    let t;
+    if (k === 'pig') {
+      if (!state.pigData[id]) state.pigData[id] = { pigpro: '', cause: '', causes: [] };
+      if (!Array.isArray(state.pigData[id].causes)) state.pigData[id].causes = [];
+      const nm = id === 'piglet' ? 'ลูกสุกร' : (id === 'boar' ? 'พ่อพันธุ์' : 'แม่พันธุ์');
+      t = { 
+        obj: state.pigData[id], 
+        opts: id === 'piglet' ? PIG_CAUSE_OPTS.piglet : PIG_CAUSE_OPTS.adult,
+        save: () => saveState(), 
+        recalc: recalcPigDiffAndSums, 
+        log: addLog, 
+        label: 'สาเหตุรวม' + nm 
+      };
+    } else if (k === 'feed') {
+      const f = state.feedData[+id];
+      if (!Array.isArray(f.causes)) f.causes = [];
+      t = { obj: f, opts: FEED_CAUSE_OPTS, save: () => saveState(), recalc: recalcFeedDiffs, log: addLog, label: `อาหาร เบอร์ ${f.code || (+id + 1)}` };
+    } else {
+      const f = fatState.feeds[+id];
+      if (!Array.isArray(f.causes)) f.causes = [];
+      t = { obj: f, opts: FEED_CAUSE_OPTS, save: () => fatSaveState(), recalc: recalcFatFeedDiffs, log: fatAddLog, label: `อาหาร เบอร์ ${f.code || (+id + 1)}` };
+    }
+    if (!t.obj.causes.length) t.obj.causes = [{ type: '', qty: '' }];
+    return t;
+  }
+
+  function syncCauseCompat(ctx, obj) {
+    if (ctx.startsWith('pig:')) { obj.cause = causesText(obj.causes); return; }
+    obj.causeIn  = causesText(obj.causes.filter(c => FEED_IN_TYPES.includes(c.type)));
+    obj.causeOut = causesText(obj.causes.filter(c => c.type && !FEED_IN_TYPES.includes(c.type)));
+  }
+
+  function causeInner(ctx) {
+    const t = causeTarget(ctx), list = t.obj.causes;
+    const rows = list.map((c, i) => {
+      const n = Number(c.qty) || 0;
+      return `<div class="cause-row">
+        <select onchange="onCauseType('${ctx}',${i},this.value)">
+          <option value="">-- เลือกสาเหตุ --</option>
+          ${t.opts.map(o => `<option value="${escapeHtml(o)}"${o === c.type ? ' selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+        </select>
+        <input type="text" class="cell-input cause-qty ${n > 0 ? 'pos' : (n < 0 ? 'neg' : '')}" placeholder="+/− จำนวน" value="${escapeHtml(c.qty || '')}"
+          oninput="onCauseQty('${ctx}',${i},this)" onchange="onCauseQtyCommit('${ctx}',${i},this)" />
+        <button type="button" class="cause-sign" onclick="toggleCauseSign('${ctx}',${i})">±</button>
+        ${i > 0 ? `<button type="button" class="cause-del" onclick="removeCause('${ctx}',${i})">✕</button>` : ''}
+      </div>`;
+    }).join('');
+    const add = list.length < 3
+      ? `<button type="button" class="cause-add" ${list[list.length - 1].type ? '' : 'disabled'} onclick="addCause('${ctx}')">＋ เพิ่มสาเหตุ (${list.length}/3)</button>` : '';
+    return rows + add;
+  }
+
+  function causeBox(ctx) { return `<div class="cause-box" id="cause_${ctx.replace(':', '_')}">${causeInner(ctx)}</div>`; }
+  function refreshCause(ctx) { const el = document.getElementById('cause_' + ctx.replace(':', '_')); if (el) el.innerHTML = causeInner(ctx); }
+  function causeChanged(ctx, t) { syncCauseCompat(ctx, t.obj); t.recalc(); t.save(); }
+
+  function onCauseType(ctx, i, v) {
+    const t = causeTarget(ctx); t.obj.causes[i].type = v;
+    refreshCause(ctx); causeChanged(ctx, t);
+    if (v) t.log(t.label + ' (สาเหตุ)', v);
+  }
+  function onCauseQty(ctx, i, el) {
+    const c = sanitizeSigned(el.value); if (el.value !== c) el.value = c;
+    const t = causeTarget(ctx); t.obj.causes[i].qty = c;
+    const n = Number(c) || 0;
+    el.classList.toggle('pos', n > 0); el.classList.toggle('neg', n < 0);
+    syncCauseCompat(ctx, t.obj); t.recalc();
+  }
+  function onCauseQtyCommit(ctx, i, el) {
+    const t = causeTarget(ctx), c = t.obj.causes[i];
+    if (c.qty !== '') t.log(`${t.label} (${c.type || 'สาเหตุ'})`, c.qty);
+    t.save();
+  }
+  function toggleCauseSign(ctx, i) {
+    const t = causeTarget(ctx), c = t.obj.causes[i];
+    const q = String(c.qty || '').replace(/^[-+]/, '');
+    c.qty = String(c.qty || '').startsWith('-') ? q : '-' + q;
+    refreshCause(ctx); causeChanged(ctx, t);
+  }
+  function addCause(ctx) {
+    const t = causeTarget(ctx);
+    if (t.obj.causes.length >= 3) return;
+    t.obj.causes.push({ type: '', qty: '' }); refreshCause(ctx); t.save();
+  }
+  function removeCause(ctx, i) {
+    const t = causeTarget(ctx); t.obj.causes.splice(i, 1);
+    refreshCause(ctx); causeChanged(ctx, t);
+  }
+
   function renderPromoteFarmList(filterText = '') {
     const listEl = document.getElementById('promoteFarmList');
     const q = String(filterText || '').trim().toLowerCase();
@@ -2376,7 +2511,7 @@
       const tr = document.createElement('tr');
       if (row.isSum) {
         tr.className = 'sum-row';
-        const sumGroupData = state.pigData[row.isSum] || { pigpro: '', cause: '' };
+        const sumGroupData = state.pigData[row.isSum] || { pigpro: '', cause: '', causes: [] };
         tr.innerHTML = `
           <td class="left col-name">${row.label}</td>
           <td class="col-num" data-label="รวม PigPro">
@@ -2386,10 +2521,7 @@
           </td>
           <td class="col-num" data-label="รวมนับได้" id="pig_sum_cnt_${row.isSum}"></td>
           <td class="diff-cell col-diff" data-label="รวมผลต่าง" id="pig_sum_diff_${row.isSum}"></td>
-          <td class="col-cause" data-label="สาเหตุ">
-            <input type="text" class="cell-input doc-input" value="${escapeHtml(sumGroupData.cause || '')}" placeholder="สาเหตุ ${row.label}"
-              onchange="onPigSumText('${row.isSum}','cause',this.value)" />
-          </td>
+          <td class="col-cause" data-label="สาเหตุผลต่าง">${causeBox('pig:' + row.isSum)}</td>
         `;
       } else {
         const d = state.pigData[row.key] || { counted: '' };
@@ -2417,24 +2549,19 @@
 
   function recalcPigDiffAndSums() {
     DEFAULT_PIG_ROWS.forEach(row => {
-      if (row.isSum) {
-        const groupKey = row.isSum;
-        const groupRows = DEFAULT_PIG_ROWS.filter(r => r.group === groupKey);
-        let sumCnt = 0, hasCnt = false;
-        groupRows.forEach(gr => {
-          const d = state.pigData[gr.key] || {};
-          if (d.counted !== '') { sumCnt += Number(d.counted) || 0; hasCnt = true; }
-        });
-        document.getElementById(`pig_sum_cnt_${groupKey}`).textContent = hasCnt ? sumCnt : '';
-
-        const sumGroupObj = state.pigData[groupKey] || {};
-        let sumPro = sumGroupObj.pigpro !== '' ? Number(sumGroupObj.pigpro) : '';
-        const hasPro = sumPro !== '';
-        const diff = (hasPro || hasCnt) ? ((Number(sumPro) || 0) - sumCnt) : '';
-        const diffEl = document.getElementById(`pig_sum_diff_${groupKey}`);
-        diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
-        diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
-      }
+      if (!row.isSum) return;
+      const groupKey = row.isSum;
+      let sumCnt = 0, hasCnt = false;
+      DEFAULT_PIG_ROWS.filter(r => r.group === groupKey).forEach(gr => {
+        const d = state.pigData[gr.key] || {};
+        if (d.counted !== '' && d.counted !== undefined) { sumCnt += Number(d.counted) || 0; hasCnt = true; }
+      });
+      document.getElementById(`pig_sum_cnt_${groupKey}`).textContent = hasCnt ? sumCnt : '';
+      const g = state.pigData[groupKey] || {};
+      const { d, html } = diffHtml(g.pigpro === undefined ? '' : g.pigpro, hasCnt ? sumCnt : '', g.causes);
+      const diffEl = document.getElementById(`pig_sum_diff_${groupKey}`);
+      diffEl.innerHTML = html;
+      diffEl.className = 'diff-cell col-diff ' + (d === '' ? '' : (d === 0 ? 'diff-zero' : 'diff-nonzero'));
     });
   }
 
@@ -2457,12 +2584,7 @@
             oninput="onFeedLiveInput(${idx},'counted',this)" onchange="onFeedCommit(${idx},'counted',this)" />
         </td>
         <td class="diff-cell col-diff" data-label="ผลต่าง" id="feed_diff_${idx}"></td>
-        <td class="col-num" data-label="รับเข้า">
-          <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeIn || '')}" placeholder="รับเข้า" onchange="onFeedCauseCommit(${idx},'causeIn',this.value)" />
-        </td>
-        <td class="col-num" data-label="ใช้ไป">
-          <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeOut || '')}" placeholder="ใช้ไป" onchange="onFeedCauseCommit(${idx},'causeOut',this.value)" />
-        </td>
+        <td class="col-cause" data-label="สาเหตุผลต่าง">${causeBox('feed:' + idx)}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -2471,14 +2593,10 @@
 
   function recalcFeedDiffs() {
     state.feedData.forEach((f, idx) => {
-      const rep = f.report === '' ? null : Number(f.report);
-      const cnt = f.counted === '' ? null : Number(f.counted);
-      const diff = (rep !== null || cnt !== null) ? Math.round(((rep || 0) - (cnt || 0)) * 10000) / 10000 : '';
-      const diffEl = document.getElementById(`feed_diff_${idx}`);
-      if (diffEl) {
-        diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
-        diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
-      }
+      const el = document.getElementById(`feed_diff_${idx}`); if (!el) return;
+      const { d, html } = diffHtml(f.report, f.counted, f.causes);
+      el.innerHTML = html;
+      el.className = 'diff-cell col-diff ' + (d === '' ? '' : (d === 0 ? 'diff-zero' : 'diff-nonzero'));
     });
   }
 
@@ -2686,7 +2804,7 @@
     const isFarm = isFarmSelected(pf);
     const isF = !h.typeM && !h.typeRI;
     const nv = v => (v === '' || v === undefined || v === null) ? '' : Number(v);
-    const fd = d => d === '' ? '' : (d > 0 ? '+' + d : d);
+    const fd = d => adjDiff(d !== '' ? d : '', '', []); // ใช้ฟังก์ชัน adjDiff เพื่อให้สอดคล้องกัน
     const calc = (a, b) => (a === '' && b === '') ? '' : ((Number(a) || 0) - (Number(b) || 0));
     const cb = (on, txt) => `<span class="bq-type"><i class="bq-cb${on ? ' on' : ''}"></i>${txt}</span>`;
 
@@ -2717,7 +2835,8 @@
         let tot = 0, has = false;
         r.keys.forEach(k => { const v = (pd[k] || {}).counted; if (v !== '' && v !== undefined) { tot += Number(v) || 0; has = true; } });
         const pro = nv(g.pigpro), cnt = has ? tot : '';
-        leftRows += `<tr class="sum"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+        const diffVal = adjDiff(pro, cnt, g.causes);
+        leftRows += `<tr class="sum"><td class="l">${escapeHtml(r.label)}</td><td>${pro}</td><td>${cnt}</td><td>${diffVal === '' ? '' : (diffVal > 0 ? '+' + diffVal : diffVal)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       } else {
         const d = r.key ? (pd[r.key] || {}) : {};
         const isSowRow = /^แม่ซองยืน/.test(r.label);
@@ -2733,12 +2852,14 @@
     let feedRows = '';
     (state.feedData || []).forEach((f, i) => {
       const rp = nv(f.report), ct = nv(f.counted);
-      feedRows += `<tr><td class="n">${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${fd(calc(rp, ct))}</td><td class="t">${escapeHtml(f.causeIn || '')}</td><td class="t">${escapeHtml(f.causeOut || '')}</td><td class="t doc">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
+      const diffVal = adjDiff(rp, ct, f.causes);
+      feedRows += `<tr><td class="n">${escapeHtml(f.code || '')}</td><td>${rp}</td><td>${ct}</td><td>${diffVal === '' ? '' : (diffVal > 0 ? '+' + diffVal : diffVal)}</td><td class="t">${escapeHtml(f.causeIn || '')}</td><td class="t">${escapeHtml(f.causeOut || '')}</td><td class="t doc">${FEED_ITEMS[i] || ''}</td><td></td><td></td><td></td></tr>`;
     });
 
     const pigLines = [];
     [['piglet', 'ลูกสุกร'], ['boar', 'พ่อพันธุ์'], ['sow', 'แม่พันธุ์']].forEach(([k, name]) => {
-      const t = ((pd[k] || {}).cause || '').trim();
+      const g = pd[k] || {};
+      const t = (g.cause || '').trim();
       if (t) pigLines.push(`สาเหตุผลต่าง${name}: ${t}`);
     });
     if ((state.pigNote || '').trim()) pigLines.push(state.pigNote.trim());
@@ -2957,14 +3078,6 @@
     saveState();
   }
   function onFeedText(idx, field, val) { state.feedData[idx][field] = val; saveState(); }
-  function onFeedCauseCommit(idx, field, val) {
-    state.feedData[idx][field] = val;
-    if (val.trim() !== '') {
-      const code = state.feedData[idx].code || `แถว ${idx+1}`;
-      addLog(`อาหาร เบอร์ ${code} (${field === 'causeIn' ? 'รับเข้า' : 'ใช้ไป'})`, val);
-    }
-    saveState();
-  }
 
   function onPenLiveInput(col, idx, el) {
     const clean = sanitizeInt(el.value);
@@ -3151,7 +3264,7 @@
       pigSummary: { book: '', counted: '' },
       pigDiffCause: '', pigNote: '',
       pens: Array(FAT_PEN_COUNT).fill(''),
-      feeds: Array.from({ length: FAT_FEED_ROW_COUNT }, () => ({ code: '', book: '', counted: '', causeIn: '', causeOut: '' })),
+      feeds: Array.from({ length: FAT_FEED_ROW_COUNT }, () => ({ code: '', book: '', counted: '', causeIn: '', causeOut: '', causes: [] })),
       feedDiffCause: '',
       docsMade: FAT_DOCS_MADE_DEFAULT.map(d => ({ key: d.key, label: d.label, fixed: d.fixed, docNo: '' })),
       docsCutoff: FAT_DOCS_CUTOFF_DEFAULT.map(d => ({ key: d.key, label: d.label, docInfo: '' })),
@@ -3173,7 +3286,11 @@
     if (!Array.isArray(b.feeds) || b.feeds.length === 0) {
       b.feeds = createFatInitialState().feeds;
     } else {
-      b.feeds = padArray(b.feeds, FAT_FEED_ROW_COUNT, null).map(f => Object.assign({ code: '', book: '', counted: '', causeIn: '', causeOut: '' }, f || {}));
+      b.feeds = padArray(b.feeds, FAT_FEED_ROW_COUNT, null).map(f => {
+        const item = Object.assign({ code: '', book: '', counted: '', causeIn: '', causeOut: '', causes: [] }, f || {});
+        if (!Array.isArray(item.causes)) item.causes = [];
+        return item;
+      });
     }
     if (!Array.isArray(b.docsMade) || b.docsMade.length < FAT_DOCS_MADE_DEFAULT.length) {
       b.docsMade = FAT_DOCS_MADE_DEFAULT.map((d, i) => Object.assign({ key: d.key, label: d.label, fixed: d.fixed, docNo: '' }, (b.docsMade && b.docsMade[i]) || {}));
@@ -3516,12 +3633,7 @@
             oninput="fatOnFeedInput(${idx},'counted',this)" onchange="fatOnFeedCommit(${idx},'counted',this)" />
         </td>
         <td class="diff-cell col-diff" data-label="ผลต่าง" id="fat_feed_diff_${idx}"></td>
-        <td class="col-num" data-label="รับเข้า">
-          <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeIn || '')}" placeholder="รับเข้า" onchange="fatOnFeedCauseCommit(${idx},'causeIn',this.value)" />
-        </td>
-        <td class="col-num" data-label="ใช้ไป">
-          <input type="text" inputmode="decimal" class="cell-input doc-input" value="${escapeHtml(f.causeOut || '')}" placeholder="ใช้ไป" onchange="fatOnFeedCauseCommit(${idx},'causeOut',this.value)" />
-        </td>
+        <td class="col-cause" data-label="สาเหตุผลต่าง">${causeBox('fatfeed:' + idx)}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -3530,14 +3642,10 @@
 
   function recalcFatFeedDiffs() {
     fatState.feeds.forEach((f, idx) => {
-      const b = f.book === '' ? null : Number(f.book);
-      const c = f.counted === '' ? null : Number(f.counted);
-      const diff = (b !== null || c !== null) ? Math.round(((b || 0) - (c || 0)) * 10000) / 10000 : '';
-      const diffEl = document.getElementById(`fat_feed_diff_${idx}`);
-      if (diffEl) {
-        diffEl.textContent = diff === '' ? '' : (diff > 0 ? '+' + diff : diff);
-        diffEl.className = 'diff-cell col-diff ' + (diff === '' ? '' : (diff === 0 ? 'diff-zero' : 'diff-nonzero'));
-      }
+      const el = document.getElementById(`fat_feed_diff_${idx}`); if (!el) return;
+      const { d, html } = diffHtml(f.book, f.counted, f.causes);
+      el.innerHTML = html;
+      el.className = 'diff-cell col-diff ' + (d === '' ? '' : (d === 0 ? 'diff-zero' : 'diff-nonzero'));
     });
   }
 
@@ -3554,14 +3662,6 @@
       fatAddLog(`อาหาร เบอร์ ${code} (${field === 'book' ? 'รายงาน' : 'นับได้'})`, el.value);
     }
     el.dataset.prev = el.value;
-    fatSaveState();
-  }
-  function fatOnFeedCauseCommit(idx, field, val) {
-    fatState.feeds[idx][field] = val;
-    if (val.trim() !== '') {
-      const code = fatState.feeds[idx].code || `แถว ${idx + 1}`;
-      fatAddLog(`อาหาร เบอร์ ${code} (${field === 'causeIn' ? 'รับเข้า' : 'ใช้ไป'})`, val);
-    }
     fatSaveState();
   }
 
@@ -3901,7 +4001,6 @@
     const pf = getPromoteFarmDisplay(sh);
     const isFarm = isFarmSelected(pf);
     const num = v => (v === '' || v == null) ? '' : Number(v);
-    const sgn = d => d === '' ? '' : (d > 0 ? '+' + d : d);
     const sigs = normalizeSignaturesObj(src.signatures);
     const lines = (arr, n, cols) => {
       let o = '';
@@ -3913,7 +4012,7 @@
       const hd = h.header || {};
       const fSig = h.farmerSig || {};
       const b = num(h.pigSummary.book), c = num(h.pigSummary.counted);
-      const pd = (b !== '' || c !== '') ? ((Number(b) || 0) - (Number(c) || 0)) : '';
+      const pd = adjDiff(b, c, []);
       const cause = String(h.pigDiffCause || '').split('\n').filter(x => x.trim() !== '');
       if ((h.pigNote || '').trim()) cause.push(h.pigNote.trim());
 
@@ -3929,8 +4028,8 @@
       const fc = [];
       h.feeds.forEach((f, i) => {
         const fb = num(f.book), fn = num(f.counted);
-        const fd = (fb !== '' || fn !== '') ? Math.round(((Number(fb) || 0) - (Number(fn) || 0)) * 10000) / 10000 : '';
-        feed += `<tr><td class="c">${escapeHtml(f.code || '')}</td><td class="c">${fb}</td><td class="c">${fn}</td><td class="c">${sgn(fd)}</td></tr>`;
+        const fd = adjDiff(fb, fn, f.causes);
+        feed += `<tr><td class="c">${escapeHtml(f.code || '')}</td><td class="c">${fb}</td><td class="c">${fn}</td><td class="c">${fd === '' ? '' : (fd > 0 ? '+' + fd : fd)}</td></tr>`;
         if (f.causeIn || f.causeOut) {
           fc.push(`${f.code ? 'เบอร์ ' + f.code : '#' + (i + 1)}: ` + [f.causeIn ? 'รับเข้า: ' + f.causeIn : '', f.causeOut ? 'ใช้ไป: ' + f.causeOut : ''].filter(Boolean).join(', '));
         }
@@ -3955,7 +4054,7 @@
               <tr><td colspan="2" class="g">สรุปผลตรวจนับสุกรคงเหลือ</td></tr>
               <tr><td class="b">บัญชี</td><td class="c b">${b}</td></tr>
               <tr><td class="b">ตามตรวจนับ</td><td class="c b">${c}</td></tr>
-              <tr><td class="b">ผลต่าง</td><td class="c b">${sgn(pd)}</td></tr>
+              <tr><td class="b">ผลต่าง</td><td class="c b">${pd === '' ? '' : (pd > 0 ? '+' + pd : pd)}</td></tr>
               <tr><td colspan="2" class="g">สาเหตุผลต่างพันธุ์สัตว์</td></tr>
               ${lines(cause, 8, 2)}
               <tr><td class="g">เอกสารที่จัดทำ</td><td class="g">เลขที่</td></tr>
@@ -4311,7 +4410,7 @@
       quickList.innerHTML = users.map(u => `
         <button type="button" class="login-chip" onclick="fillLoginUser('${escapeHtml(u.name)}', '${escapeHtml(u.role)}')">
           👤  ${escapeHtml(u.name)} (${ROLE_LABELS[u.role] || u.role})
-</button>
+        </button>
       `).join('');
     } else quickWrap.style.display = 'none';
     if (currentUser) {
