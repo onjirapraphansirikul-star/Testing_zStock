@@ -2721,19 +2721,21 @@
   }
 
   function updatePenSums(opts = {}) {
-    const { touchedCol = null, modeChanged = false } = opts;
+    const { touchedCol = null, modeChanged = false, sowTouched = false } = opts;
+    const touched = touchedCol !== null || modeChanged || sowTouched;
     const mode = getBarnMode();
+    if (!state.sows) state.sows = { A: [], B: [], C: [], D: [] };
     let totalSows = 0, totalPiglets = 0;
-    const pigletSums = {};
+    const sums = {};
 
     ['A','B','C','D'].forEach(c => {
       let p = 0, s = 0, hasAny = false;
       for (let i = 0; i < PEN_COUNT; i++) {
-        const v = state.grid[c][i];
-        const has = v !== '';
-        if (has) { p += Number(v) || 0; s += 1; hasAny = true; }
+        const has = state.grid[c][i] !== '';
+        state.sows[c][i] = has;
+        if (has) { p += Number(state.grid[c][i]) || 0; s += 1; hasAny = true; }
       }
-      pigletSums[c] = { p, hasAny };
+      sums[c] = { p, hasAny };
       const dispSow = mode === 'RI' ? p : s;
       const dispPen = mode === 'RI' ? 0 : p;
       totalSows += dispSow; totalPiglets += dispPen;
@@ -2748,15 +2750,13 @@
     if (mode === 'F') {
       if (modeChanged) setSyncedPig('sowRep', '');
       ['A','B','C','D'].forEach(c => {
-        const { p, hasAny } = pigletSums[c];
+        const { p, hasAny } = sums[c];
         if (hasAny || touchedCol === c || modeChanged) setSyncedPig(PIGLET_SYNC_MAP[c], hasAny ? String(p) : '');
       });
-      setSyncedPig('sowFarrow', totalSows > 0 ? String(totalSows) : '');
+      if (totalSows > 0 || touched) setSyncedPig('sowFarrow', totalSows > 0 ? String(totalSows) : '');
     } else if (mode === 'RI') {
-      if (modeChanged) {
-        ['pigletA','pigletB','pigletC','pigletD','sowFarrow'].forEach(k => setSyncedPig(k, ''));
-      }
-      setSyncedPig('sowRep', totalSows > 0 ? String(totalSows) : '');
+      if (modeChanged) ['pigletA','pigletB','pigletC','pigletD','sowFarrow'].forEach(k => setSyncedPig(k, ''));
+      if (totalSows > 0 || touched) setSyncedPig('sowRep', totalSows > 0 ? String(totalSows) : '');
     }
 
     recalcPigDiffAndSums();
@@ -2788,6 +2788,9 @@
       { key: 'pigletD', label: 'ลูกสุกร แถว D', c: 'รับยก', d: 'โอนออก/ย้าย' },
       { sum: 'piglet', keys: ['pigletA','pigletB','pigletC','pigletD'], label: 'รวมลูกสุกร' },
       { key: 'boar', label: 'พ่อพันธุ์', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
+      { label: '', c: 'โอนออก', d: 'โอนไปขาย' },
+      { label: '', c: 'คัดทิ้ง', d: 'โอนออก/ย้าย' },
+      { label: '', c: 'ตาย', d: 'ใบอนุมัติฯ' },
       { key: 'boarRep', label: 'พ่อพันธุ์เตรียมทดแทน', small: true, c: '', d: '' },
       { sum: 'boar', keys: ['boar','boarRep'], label: 'รวมพ่อพันธุ์' },
       { key: 'sow1', label: 'แม่ซองยืน แถว 1', c: 'รับเข้า', d: 'เปลี่ยนชื่อย้าย' },
@@ -2809,9 +2812,8 @@
         leftRows += `<tr class="sumrow"><td class="l">${escapeHtml(r.label)}</td><td class="num">${pro}</td><td class="num">${cnt}</td><td class="num">${fd(calc(pro, cnt))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       } else {
         const d = r.key ? (pd[r.key] || {}) : {};
-        const pro = nv(d.pigpro), cnt = nv(d.counted);
-        const showDiff = (pro !== '' && cnt !== '') ? fd(calc(pro, cnt)) : '';
-        leftRows += `<tr><td class="l${r.small ? ' small' : ''}">${escapeHtml(r.label)}</td><td class="num">${pro}</td><td class="num">${cnt}</td><td class="num">${showDiff}</td><td class="small">${escapeHtml(r.c || '')}</td><td></td><td class="l small">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
+        const cnt = nv(d.counted);
+        leftRows += `<tr><td class="l${r.small ? ' small' : ''}">${escapeHtml(r.label)}</td><td class="num"></td><td class="num">${cnt}</td><td class="num"></td><td class="small">${escapeHtml(r.c || '')}</td><td></td><td class="l small">${escapeHtml(r.d || '')}</td><td></td><td></td><td></td></tr>`;
       }
     });
 
