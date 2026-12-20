@@ -868,7 +868,8 @@
       cursor: crosshair;
       touch-action: none;
     }
-
+    
+    .hide-ui { display: none !important; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .fat-tab-pane { display: none; }
@@ -1286,23 +1287,26 @@
   </div>
 
   <div class="card tab-pane" id="tabSaved">
-    <div class="gsheet-box">
+    <div class="gsheet-box hide-ui">
       <div style="font-weight:700; color:#166534; font-size:0.95rem;">☁️ เชื่อมต่อ Google Sheet</div>
       <div style="font-size:0.78rem; color:#15803d;">วางลิงก์ Google Apps Script Web App URL (ลงท้ายด้วย /exec):</div>
       <div class="gsheet-row">
         <input type="text" id="gsheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveGSheetUrl(this.value)" />
         <button class="btn btn-save-new" onclick="saveGSheetUrl(document.getElementById('gsheetUrlInput').value, true)">บันทึกลิงก์</button>
       </div>
-      <button class="btn btn-save-new" id="btnSyncAll" style="display:none; width:100%; justify-content:center; padding:11px; margin-top:10px; font-size:0.92rem;" onclick="syncAllPendingReports()">
-        ☁️ ส่งที่รอทั้งหมดเข้า Sheet (0 ใบ)
-      </button>
     </div>
 
-    <div class="section-title"><span>📊 สำรองข้อมูลไฟล์ CSV</span></div>
-    <div class="export-grid">
-      <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="exportExcelDB('stock')">⬇️ DB_Stock (สุกร &amp; อาหาร)</button>
-      <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="exportExcelDB('pens')">⬇️ DB_Pens (รายคอก A-D)</button>
-      <button class="btn btn-excel" style="padding:10px; justify-content:center; background:#0369a1;" onclick="exportExcelDB('logs')">⬇️ DB_Logs (เวลาที่คีย์)</button>
+    <button class="btn btn-save-new" id="btnSyncAll" style="display:none; width:100%; justify-content:center; padding:11px; margin-bottom:12px; font-size:0.92rem;" onclick="syncAllPendingReports()">
+      ☁️ ส่งที่รอทั้งหมดเข้า Sheet (0 ใบ)
+    </button>
+
+    <div class="hide-ui">
+      <div class="section-title"><span>📊 สำรองข้อมูลไฟล์ CSV</span></div>
+      <div class="export-grid">
+        <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="exportExcelDB('stock')">⬇️ DB_Stock (สุกร &amp; อาหาร)</button>
+        <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="exportExcelDB('pens')">⬇️ DB_Pens (รายคอก A-D)</button>
+        <button class="btn btn-excel" style="padding:10px; justify-content:center; background:#0369a1;" onclick="exportExcelDB('logs')">⬇️ DB_Logs (เวลาที่คีย์)</button>
+      </div>
     </div>
 
     <div class="section-title" style="margin-top:8px;">
@@ -1312,7 +1316,7 @@
     <div id="savedReportsList"></div>
   </div>
 
-  <div class="card tab-pane" id="tabLogs">
+  <div class="card tab-pane hide-ui" id="tabLogs">
     <div class="section-title">
       <span>🕒 ประวัติเวลาที่คีย์ในใบปัจจุบัน (<span id="logCountBadge">0</span>)</span>
       <button class="btn" style="background:#f1f5f9; color:#334155;" onclick="clearLogsOnly()">ล้าง Log ใบนี้</button>
@@ -1495,23 +1499,26 @@
 
     <div class="fat-tab-pane" id="fatTabLogs">
       <div class="card">
-        <div class="gsheet-box">
+                <div class="gsheet-box hide-ui">
           <div style="font-weight:700; color:#166534; font-size:0.95rem;">☁️ เชื่อมต่อ Google Sheet (หมูขุน)</div>
           <div style="font-size:0.78rem; color:#15803d;">ลิงก์ Google Apps Script Web App URL:</div>
           <div class="gsheet-row">
             <input type="text" id="fat_gsheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="fatSaveGSheetUrl(this.value)" />
             <button class="btn btn-save-new" onclick="fatSaveGSheetUrl(document.getElementById('fat_gsheetUrlInput').value, true)">บันทึกลิงก์</button>
           </div>
-          <button class="btn btn-save-new" id="fat_btnSyncAll" style="display:none; width:100%; justify-content:center; padding:11px; margin-top:10px; font-size:0.92rem;" onclick="fatSyncAllPendingReports()">
-            ☁️ ส่งที่รอทั้งหมดเข้า Sheet (0 ใบ)
-          </button>
         </div>
 
-        <div class="section-title fat-section-title"><span>📊 สำรองข้อมูลไฟล์ CSV (หมูขุน)</span></div>
-        <div class="export-grid">
-          <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="fatExportCSV('stock')">⬇️ DB_Fat_Stock</button>
-          <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="fatExportCSV('pens')">⬇️ DB_Fat_Pens</button>
-          <button class="btn btn-excel" style="padding:10px; justify-content:center; background:#0369a1;" onclick="fatExportCSV('logs')">⬇️ DB_Fat_Logs</button>
+        <button class="btn btn-save-new" id="fat_btnSyncAll" style="display:none; width:100%; justify-content:center; padding:11px; margin-bottom:12px; font-size:0.92rem;" onclick="fatSyncAllPendingReports()">
+          ☁️ ส่งที่รอทั้งหมดเข้า Sheet (0 ใบ)
+        </button>
+
+        <div class="hide-ui">
+          <div class="section-title fat-section-title"><span>📊 สำรองข้อมูลไฟล์ CSV (หมูขุน)</span></div>
+          <div class="export-grid">
+            <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="fatExportCSV('stock')">⬇️ DB_Fat_Stock</button>
+            <button class="btn btn-excel" style="padding:10px; justify-content:center;" onclick="fatExportCSV('pens')">⬇️ DB_Fat_Pens</button>
+            <button class="btn btn-excel" style="padding:10px; justify-content:center; background:#0369a1;" onclick="fatExportCSV('logs')">⬇️ DB_Fat_Logs</button>
+          </div>
         </div>
 
         <div class="section-title fat-section-title" style="margin-top:8px;">
@@ -1521,7 +1528,7 @@
         <div id="fatSavedReportsList"></div>
       </div>
 
-      <div class="card">
+      <div class="card hide-ui">
         <div class="section-title fat-section-title">
           <span>🕒 ประวัติเวลาที่คีย์ในใบปัจจุบัน (<span id="fatLogCountBadge">0</span>)</span>
           <button class="btn" style="background:#f1f5f9; color:#334155;" onclick="fatClearLogsOnly()">ล้าง Log ใบนี้</button>
