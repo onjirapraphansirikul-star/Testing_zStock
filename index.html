@@ -1391,15 +1391,15 @@
           <label>ชื่อเกษตรกร:</label>
           <input type="text" id="fat_hdr_farmerName" placeholder="ระบุชื่อเกษตรกร" onchange="fatUpdateHeader('farmerName', this.value)" />
         </div>
-        <div class="field">
+        <div class="field" id="fatBarnWrap">
           <label>ชื่อเล้า:</label>
           <input type="text" id="fat_hdr_barnName" placeholder="ระบุชื่อเล้า" onchange="fatUpdateHeader('barnName', this.value)" />
         </div>
-        <div class="field">
+        <div class="field" id="fatCvWrap">
           <label>C.V.:</label>
-          <input type="text" id="fat_hdr_cv" placeholder="ระบุ C.V." onchange="fatUpdateHeader('cv', this.value)" />
+          <input type="text" id="fat_hdr_cv"placeholder="ระบุ C.V." onchange="fatUpdateHeader('cv', this.value)" />
         </div>
-        <div class="field">
+        <div class="field" id="fatHouseNoWrap">
           <label>หลังที่:</label>
           <input type="text" id="fat_hdr_houseNo" placeholder="ระบุหลังที่" onchange="fatUpdateHeader('houseNo', this.value)" />
         </div>
@@ -1804,7 +1804,7 @@
 
   function isFarmSelected(pf) { return /^(ฟ-|ฟ\.|ฟาร์ม)/i.test(String(pf || '').trim()); }
 
-    function syncFarmModeFields(mode) {
+  function syncFarmModeFields(mode) {
     if (mode === 'breed') {
       const isFarm = isFarmSelected(state.header.promoteFarm);
       const fWrap = document.getElementById('breedFarmerWrap');
@@ -1813,11 +1813,13 @@
       if (cWrap) cWrap.style.display = isFarm ? 'none' : '';
       if (isFarm) { state.header.farmerName = ''; state.header.cv = ''; document.getElementById('hdr_farmerName').value = ''; document.getElementById('hdr_cv').value = ''; }
     } else {
-      // สุกรขุน: แสดง ชื่อเกษตรกร / C.V. / หลังที่ ตลอด ไม่ซ่อนแม้เลือกเป็น "ฟาร์ม"
-      const fWrap = document.getElementById('fatFarmerWrap');
-      const cvEl = document.getElementById('fat_hdr_cv');
-      if (fWrap) fWrap.style.display = '';
-      if (cvEl && cvEl.parentElement) cvEl.parentElement.style.display = '';
+      // สุกรขุน: ฟาร์ม -> ชื่อเล้า / ส่งเสริม -> ชื่อเกษตรกร, C.V., หลังที่
+      const isFarm = isFarmSelected(fatState.header.promoteFarm);
+      const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+      show('fatBarnWrap', isFarm);
+      show('fatFarmerWrap', !isFarm);
+      show('fatCvWrap', !isFarm);
+      show('fatHouseNoWrap', !isFarm);
     }
   }
   
@@ -2917,9 +2919,9 @@
       <div class="bq-info">
         <div style="grid-column: span 1;"><span class="k">เล้าที่</span><span class="v">${escapeHtml(h.barnName || '')}</span></div>
         <div style="grid-column: span 5;"><span class="k">ประเภทเล้า</span><span class="v">${cb(h.typeF, 'เล้าคลอด (F)')}${cb(h.typeM, 'เล้าพักผสม (M)')}${cb(h.typeRI, 'เล้าเตรียมทดแทน (R/I)')}${cb(h.typeG, 'เล้ารุ่น (GDU)')}</span></div>
-        <div class="r2" style="grid-column: span ${isFarm ? 6 : 3};"><span class="k">โครงการส่งเสริม / ฟาร์ม</span><span class="v">${escapeHtml(pf)}</span></div>
-        ${isFarm ? '' : `<div class="r2" style="grid-column: span 2;"><span class="k">ชื่อเกษตรกร</span><span class="v">${escapeHtml(h.farmerName || '')}</span></div>
-        <div class="r2" style="grid-column: span 1;"><span class="k">C.V.</span><span class="v">${escapeHtml(h.cv || '')}</span></div>`}
+        <div class="r2" style="grid-column: span 3;"><span class="k">โครงการส่งเสริม / ฟาร์ม</span><span class="v">${escapeHtml(pf)}</span></div>
+        <div class="r2" style="grid-column: span 2;"><span class="k">ชื่อเกษตรกร</span><span class="v">${escapeHtml(isFarm ? (h.barnName || '') : (h.farmerName || ''))}</span></div>
+        <div class="r2" style="grid-column: span 1;"><span class="k">C.V.</span><span class="v">${escapeHtml(isFarm ? '' : (h.cv || ''))}</span></div>
       </div>
 
       <div class="bq-cols">
@@ -3452,6 +3454,11 @@
       FAT_HOUSE_HDR.forEach(k => { f.header[k] = h.header[k] || ''; });
       f.signatures = normalizeSignaturesObj(f.signatures);
       f.signatures.farmer = Object.assign({ img: '', name: '', date: '' }, h.farmerSig || {});
+       if (isFarmSelected(getPromoteFarmDisplay(f.header))) {
+        f.header.farmerName = ''; f.header.cv = ''; f.header.houseNo = '';
+      } else {
+        f.header.barnName = '';
+      }
       delete f.houses; delete f.activeHouse;
       if (idx.length > 1) f.reportId = (r.reportId || '') + '-H' + (i + 1);
       return f;
@@ -4053,15 +4060,17 @@
       const infY = FAT_INFRA_ITEMS.map(it => `<td class="c b">${h.infra[it.key] === 'มี' ? '✓' : ''}</td>`).join('');
       const infN = FAT_INFRA_ITEMS.map(it => `<td class="c b">${h.infra[it.key] === 'ไม่มี' ? '✓' : ''}</td>`).join('');
       const cm = String(h.comments || '').split('\n');
-      const farmerName = sh.farmerName || '';
+      const farmerCell = isFarm ? (hd.barnName || '') : (sh.farmerName || '');
+      const cvCell = isFarm ? '' : (hd.cv || '');
+      const houseCell = isFarm ? '' : (hd.houseNo || '');
 
       return `
       <div class="fx-half">
         <div class="fx-top">
           <div class="fx-col">
             <table class="fx"><colgroup><col style="width:58%"><col style="width:42%"></colgroup>
-              <tr><td colspan="2"><b>ชื่อเกษตรกร</b> ${escapeHtml(sh.farmerName || '')}</td></tr>
-              <tr><td><b>C.V.</b> ${escapeHtml(hd.cv || '')}</td><td><b>หลังที่</b> ${escapeHtml(hd.houseNo || '')}</td></tr>
+              <tr><td colspan="2"><b>ชื่อเกษตรกร</b> ${escapeHtml(farmerCell)}</td></tr>
+              <tr><td><b>C.V.</b> ${escapeHtml(cvCell)}</td><td><b>หลังที่</b> ${escapeHtml(houseCell)}</td></tr>
               <tr><td colspan="2" class="g">สรุปผลตรวจนับสุกรคงเหลือ</td></tr>
               <tr><td class="b">บัญชี</td><td class="c b">${b}</td></tr>
               <tr><td class="b">ตามตรวจนับ</td><td class="c b">${c}</td></tr>
@@ -4072,7 +4081,7 @@
               ${docs}
             </table>
             <div class="fx-farmer">
-              <div class="fx-farmer-sp">${fSig.img ? `<img src="${fSig.img}" />` : escapeHtml(fSig.name || farmerName)}</div>
+              <div class="fx-farmer-sp">${fSig.img ? `<img src="${fSig.img}" />` : escapeHtml(fSig.name || farmerCell)}</div>
               <div class="fx-farmer-lb">เกษตรกร</div>
             </div>
           </div>
