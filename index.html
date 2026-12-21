@@ -1003,7 +1003,7 @@
   .bq-cb { display: inline-block; width: 7px; height: 7px; border: 1px solid #000;
     border-radius: 1.5px; margin: 0 3px 0 0; vertical-align: -1px; }
   .bq-cb.on { background: #000; }
-  .bq-type { margin-right: 8px; white-space: nowrap; font-size: 9.5px; font-weight: 700; }
+  .bq-type { margin-right: 6px; white-space: nowrap; font-size: 9px; font-weight: 700; }
 
   /* ---------- โครงหน้า ---------- */
   .bq-cols { display: grid; grid-template-columns: 1.62fr 1fr; gap: 7px; flex: 1 1 auto; min-height: 0; }
@@ -1181,7 +1181,7 @@
           <label><input type="radio" name="barnTypeGroup" id="hdr_typeF" onchange="updateBarnType('typeF', this.checked)" /> เล้าคลอด (F)</label>
           <label><input type="radio" name="barnTypeGroup" id="hdr_typeM" onchange="updateBarnType('typeM', this.checked)" /> เล้าพักผสม (M)</label>
           <label><input type="radio" name="barnTypeGroup" id="hdr_typeRI" onchange="updateBarnType('typeRI', this.checked)" /> เล้าเตรียมทดแทน (R/I)</label>
-          <label><input type="radio" name="barnTypeGroup" id="hdr_typeRI" onchange="updateBarnType('typeRI', this.checked)" /> เล้ารุ่น (G)</label>
+          <label><input type="radio" name="barnTypeGroup" id="hdr_typeG" onchange="updateBarnType('typeG', this.checked)" /> เล้ารุ่น (GDU)</label>
         </div>
       </div>
     </div>
@@ -1813,11 +1813,12 @@
       if (cWrap) cWrap.style.display = isFarm ? 'none' : '';
       if (isFarm) { state.header.farmerName = ''; state.header.cv = ''; document.getElementById('hdr_farmerName').value = ''; document.getElementById('hdr_cv').value = ''; }
     } else {
-      const isFarm = isFarmSelected(fatState.header.promoteFarm);
+      // สุกรขุน: แสดง ชื่อเกษตรกร / C.V. / หลังที่ ตลอด ไม่ซ่อนแม้เลือกเป็น "ฟาร์ม"
       const fWrap = document.getElementById('fatFarmerWrap');
       const cvEl = document.getElementById('fat_hdr_cv');
-      if (fWrap) fWrap.style.display = isFarm ? 'none' : '';
-      if (cvEl && cvEl.parentElement) cvEl.parentElement.style.display = isFarm ? 'none' : '';
+      if (fWrap) fWrap.style.display = '';
+      if (cvEl && cvEl.parentElement) cvEl.parentElement.style.display = '';
+    }
       if (isFarm) { fatState.header.farmerName = ''; fatState.header.cv = ''; document.getElementById('fat_hdr_farmerName').value = ''; cvEl.value = ''; }
     }
   }
@@ -1945,7 +1946,7 @@
         date: keepHeader ? keepHeader.date : today,
         farmerName: keepHeader ? (keepHeader.farmerName || '') : '',
         cv: keepHeader ? (keepHeader.cv || '') : '',
-        barnName: '', typeF: true, typeM: false, typeRI: false,
+        barnName: '', typeF: true, typeM: false, typeRI: false, typeG: false,
         promoteFarm: keepPF, promote: keepHeader ? (keepHeader.promote || '') : '', farm: keepHeader ? (keepHeader.farm || '') : ''
       },
       grid: { A: Array(PEN_COUNT).fill(''), B: Array(PEN_COUNT).fill(''), C: Array(PEN_COUNT).fill(''), D: Array(PEN_COUNT).fill('') },
@@ -2129,11 +2130,7 @@
 
   async function saveAndNewReport() {
     if (!hasAnyData(state)) { alert('ยังไม่มีข้อมูลให้บันทึกครับ'); return; }
-    if (!state.header.barnName.trim()) {
-      const name = prompt('กรุณาระบุ "เล้าที่" ก่อนบันทึกใบนี้:', 'เล้า 1');
-      if (name === null) return;
-      state.header.barnName = name.trim() || 'เล้า';
-    }
+
     const btn = document.getElementById('btnSaveNew');
     const origText = btn.textContent;
     btn.disabled = true;
@@ -2512,6 +2509,7 @@
     document.getElementById('hdr_typeF').checked = !!state.header.typeF;
     document.getElementById('hdr_typeM').checked = !!state.header.typeM;
     document.getElementById('hdr_typeRI').checked = !!state.header.typeRI;
+    document.getElementById('hdr_typeG').checked = !!state.header.typeG;
     document.getElementById('pigNote').value = state.pigNote || '';
     document.getElementById('feedNote').value = state.feedNote || '';
     document.getElementById('gsheetUrlInput').value = getGSheetUrl();
@@ -2618,7 +2616,7 @@
 
   function getBarnMode() {
     const h = state.header;
-    return h.typeRI ? 'RI' : (h.typeM ? 'M' : 'F');
+    return h.typeRI ? 'RI' : (h.typeG ? 'G' : (h.typeM ? 'M' : 'F'));
   }
 
   function setSyncedPig(key, val) {
@@ -2818,7 +2816,7 @@
     const pd = state.pigData || {};
     const pf = getPromoteFarmDisplay(h);
     const isFarm = isFarmSelected(pf);
-    const isF = !h.typeM && !h.typeRI;
+    const isF = !h.typeM && !h.typeRI && !h.typeG;
     const nv = v => (v === '' || v === undefined || v === null) ? '' : Number(v);
     const fd = d => adjDiff(d !== '' ? d : '', ''); 
     const calc = (a, b) => (a === '' && b === '') ? '' : ((Number(a) || 0) - (Number(b) || 0));
@@ -2918,8 +2916,8 @@
       </div>
 
       <div class="bq-info">
-        <div style="grid-column: span 2;"><span class="k">เล้าที่</span><span class="v">${escapeHtml(h.barnName || '')}</span></div>
-        <div style="grid-column: span 4;"><span class="k">ประเภทเล้า</span><span class="v">${cb(h.typeF, 'เล้าคลอด (F)')}${cb(h.typeM, 'เล้าพักผสม (M)')}${cb(h.typeRI, 'เล้าเตรียมทดแทน (R/I)')}</span></div>
+        <div style="grid-column: span 1;"><span class="k">เล้าที่</span><span class="v">${escapeHtml(h.barnName || '')}</span></div>
+        <div style="grid-column: span 5;"><span class="k">ประเภทเล้า</span><span class="v">${cb(h.typeF, 'เล้าคลอด (F)')}${cb(h.typeM, 'เล้าพักผสม (M)')}${cb(h.typeRI, 'เล้าเตรียมทดแทน (R/I)')}${cb(h.typeG, 'เล้ารุ่น (GDU)')}</span></div>
         <div class="r2" style="grid-column: span ${isFarm ? 6 : 3};"><span class="k">โครงการส่งเสริม / ฟาร์ม</span><span class="v">${escapeHtml(pf)}</span></div>
         ${isFarm ? '' : `<div class="r2" style="grid-column: span 2;"><span class="k">ชื่อเกษตรกร</span><span class="v">${escapeHtml(h.farmerName || '')}</span></div>
         <div class="r2" style="grid-column: span 1;"><span class="k">C.V.</span><span class="v">${escapeHtml(h.cv || '')}</span></div>`}
@@ -3123,7 +3121,7 @@
 
   function updateHeader(field, val) { state.header[field] = val; saveState(); }
   function updateBarnType(field, checked) { 
-    state.header.typeF = false; state.header.typeM = false; state.header.typeRI = false;
+    state.header.typeF = false; state.header.typeM = false; state.header.typeRI = false; state.header.typeG = false;
     state.header[field] = checked; 
     applySowVisibility();
     updatePenSums({ modeChanged: true });
@@ -3764,11 +3762,8 @@
 
   async function fatSaveAndNewReport() {
     fatCommitHouse();
-    if (!fatState.houses.some(h => (h.header.barnName || '').trim() || (h.header.houseNo || '').trim())) {
-      const name = prompt('กรุณาระบุ "ชื่อเล้า" หรือ "หลังที่" ก่อนบันทึกใบนี้:', 'เล้า 1');
-      if (name === null) return;
-      fatState.header.barnName = name.trim() || 'เล้าหมูขุน';
-    }
+    if (!fatHasAnyData(fatState)) { alert('ยังไม่มีข้อมูลให้บันทึกครับ'); return; }
+    
     const btn = document.getElementById('fat_btnSaveNew');
     const origText = btn.textContent;
     btn.disabled = true;
@@ -4059,15 +4054,15 @@
       const infY = FAT_INFRA_ITEMS.map(it => `<td class="c b">${h.infra[it.key] === 'มี' ? '✓' : ''}</td>`).join('');
       const infN = FAT_INFRA_ITEMS.map(it => `<td class="c b">${h.infra[it.key] === 'ไม่มี' ? '✓' : ''}</td>`).join('');
       const cm = String(h.comments || '').split('\n');
-      const farmerName = isFarm ? '' : (sh.farmerName || '');
+      const farmerName = sh.farmerName || '';
 
       return `
       <div class="fx-half">
         <div class="fx-top">
           <div class="fx-col">
             <table class="fx"><colgroup><col style="width:58%"><col style="width:42%"></colgroup>
-              <tr><td colspan="2"><b>ชื่อเกษตรกร</b> ${escapeHtml(hd.farmerName || '')}</td></tr>
-              <tr><td><b>C.V.</b> ${escapeHtml(isFarm ? '' : (hd.cv || ''))}</td><td><b>หลังที่</b> ${escapeHtml(hd.houseNo || '')}</td></tr>
+              <tr><td colspan="2"><b>ชื่อเกษตรกร</b> ${escapeHtml(sh.farmerName || '')}</td></tr>
+              <tr><td><b>C.V.</b> ${escapeHtml(hd.cv || '')}</td><td><b>หลังที่</b> ${escapeHtml(hd.houseNo || '')}</td></tr>
               <tr><td colspan="2" class="g">สรุปผลตรวจนับสุกรคงเหลือ</td></tr>
               <tr><td class="b">บัญชี</td><td class="c b">${b}</td></tr>
               <tr><td class="b">ตามตรวจนับ</td><td class="c b">${c}</td></tr>
