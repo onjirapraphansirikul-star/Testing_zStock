@@ -3258,7 +3258,7 @@
 
   const FAT_FEED_ROW_COUNT = 4;
   const FAT_HOUSE_FIELDS = ['pens','pigSummary','pigDiffCause','pigNote','feeds','feedDiffCause','docsMade','docsCutoff','infra','comments','farmerSig'];
-  const FAT_HOUSE_HDR = ['barnName','cv','houseNo'];
+  const FAT_HOUSE_HDR = ['barnName','cv','houseNo','farmerName'];
 
   function createFatInitialState(keepHeader = null) {
     const today = new Date().toISOString().slice(0, 10);
@@ -3294,7 +3294,7 @@
   }
 
   function fatFixHouse(b) {
-    b.header = Object.assign({ barnName: '', cv: '', houseNo: '' }, b.header || {});
+    b.header = Object.assign({ barnName: '', cv: '', houseNo: '', farmerName: '' }, b.header || {});
     b.pens = padArray(b.pens, FAT_PEN_COUNT, '');
     b.pigSummary = Object.assign({ book: '', counted: '', causes: [] }, b.pigSummary || {});
     if (!Array.isArray(b.pigSummary.causes)) b.pigSummary.causes = [];
@@ -3344,6 +3344,9 @@
       if (i === act) return fatExtractHouse(base);
       const t = Object.assign(fatBlankHouse(), old[i] || {});
       if (legacySig) t.farmerSig = Object.assign({}, legacySig);
+      if (old[i] && old[i].header && old[i].header.farmerName === undefined) {
+        t.header = Object.assign({}, t.header, { farmerName: base.header.farmerName || '' });
+      }
       fatFixHouse(t);
       return t;
     });
@@ -3427,7 +3430,7 @@
   function fatHouseHasData(h) {
     if (!h) return false;
     const hd = h.header || {};
-    if ((hd.barnName || '').trim() || (hd.cv || '').trim() || (hd.houseNo || '').trim()) return true;
+    if ((hd.barnName || '').trim() || (hd.cv || '').trim() || (hd.houseNo || '').trim() || (hd.farmerName || '').trim()) return true;
     if ((h.pigSummary && h.pigSummary.book) || (h.pigSummary && h.pigSummary.counted)) return true;
     if ((h.pens || []).some(v => v !== '')) return true;
     if ((h.feeds || []).some(f => f.code !== '' || f.book !== '' || f.counted !== '' || f.causeIn || f.causeOut)) return true;
@@ -4060,7 +4063,7 @@
       const infY = FAT_INFRA_ITEMS.map(it => `<td class="c b">${h.infra[it.key] === 'มี' ? '✓' : ''}</td>`).join('');
       const infN = FAT_INFRA_ITEMS.map(it => `<td class="c b">${h.infra[it.key] === 'ไม่มี' ? '✓' : ''}</td>`).join('');
       const cm = String(h.comments || '').split('\n');
-      const farmerCell = isFarm ? (hd.barnName || '') : (sh.farmerName || '');
+      const farmerCell = isFarm ? (hd.barnName || '') : (hd.farmerName || '');
       const cvCell = isFarm ? '' : (hd.cv || '');
       const houseCell = isFarm ? '' : (hd.houseNo || '');
 
