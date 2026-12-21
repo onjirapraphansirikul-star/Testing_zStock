@@ -1804,7 +1804,7 @@
 
   function isFarmSelected(pf) { return /^(ฟ-|ฟ\.|ฟาร์ม)/i.test(String(pf || '').trim()); }
 
-  function syncFarmModeFields(mode) {
+    function syncFarmModeFields(mode) {
     if (mode === 'breed') {
       const isFarm = isFarmSelected(state.header.promoteFarm);
       const fWrap = document.getElementById('breedFarmerWrap');
