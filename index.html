@@ -1568,8 +1568,8 @@
       <div class="field" style="margin-bottom:10px;">
         <label>ตำแหน่งหน้าที่:</label>
         <select id="login_role">
-          <option value="farmer">เกษตรกร</option>
-          <option value="inspector">ผู้ตรวจนับ</option>
+          <option value="farmer">เกษตรกร/คนเลี้ยง</option>
+          <option value="inspector">ผู้ตรวจนับ/พนักงานสถิติ</option>
           <option value="vet">สัตวบาล</option>
           <option value="accountant">บัญชี</option>
           <option value="manager">ผู้จัดการฟาร์ม</option>
@@ -1669,16 +1669,16 @@
   const SIG_SETTINGS_KEY = 'cpf_pig_sig_settings_v2';
 
   const SIGN_ROLES = [
-    { key: 'farmer', label: 'เกษตรกร' },
-    { key: 'inspector', label: 'ผู้ตรวจนับ' },
+    { key: 'farmer', label: 'เกษตรกร/คนเลี้ยง' },
+    { key: 'inspector', label: 'ผู้ตรวจนับ/พนักงานสถิติ' },
     { key: 'vet', label: 'สัตวบาล' },
     { key: 'accountant', label: 'บัญชี' },
     { key: 'manager', label: 'ผู้จัดการฟาร์ม' }
   ];
 
   const ROLE_LABELS = {
-    farmer: 'เกษตรกร',
-    inspector: 'ผู้ตรวจนับ',
+    farmer: 'เกษตรกร/คนเลี้ยง',
+    inspector: 'ผู้ตรวจนับ/พนักงานสถิติ',
     vet: 'สัตวบาล',
     accountant: 'บัญชี',
     manager: 'ผู้จัดการฟาร์ม'
@@ -4197,7 +4197,7 @@
       </div>`;
     };
 
-    const roles = [['vet', 'นายสัตวบาล'], ['inspector', 'ผู้ตรวจนับ'], ['accountant', 'บัญชี'], ['manager', 'ผู้จัดฝ่ายผลิต']];
+    const roles = [['vet', 'นายสัตวบาล'], ['inspector', 'ผู้ตรวจนับ/พนักงานสถิติ'], ['accountant', 'บัญชี'], ['manager', 'ผู้จัดฝ่ายผลิต']];
     const signRow = roles.map(([k, lb]) => {
       const it = sigs[k] || {};
       const dt = it.date ? formatDateSlash(it.date) : (it.img ? formatDateSlash(sh.date) : '____/____/______');
