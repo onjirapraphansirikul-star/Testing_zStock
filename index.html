@@ -1182,6 +1182,7 @@
           <label><input type="radio" name="barnTypeGroup" id="hdr_typeM" onchange="updateBarnType('typeM', this.checked)" /> เล้าพักผสม (M)</label>
           <label><input type="radio" name="barnTypeGroup" id="hdr_typeRI" onchange="updateBarnType('typeRI', this.checked)" /> เล้าเตรียมทดแทน (R/I)</label>
           <label><input type="radio" name="barnTypeGroup" id="hdr_typeG" onchange="updateBarnType('typeG', this.checked)" /> เล้ารุ่น (GDU)</label>
+          <label><input type="radio" name="barnTypeGroup" id="hdr_typeAI" onchange="updateBarnType('typeAI', this.checked)" /> เล้า AI</label>
         </div>
       </div>
     </div>
@@ -2527,6 +2528,7 @@
     document.getElementById('hdr_typeM').checked = !!state.header.typeM;
     document.getElementById('hdr_typeRI').checked = !!state.header.typeRI;
     document.getElementById('hdr_typeG').checked = !!state.header.typeG;
+    document.getElementById('hdr_typeAI').checked = !!state.header.typeAI;
     document.getElementById('pigNote').value = state.pigNote || '';
     document.getElementById('feedNote').value = state.feedNote || '';
     document.getElementById('gsheetUrlInput').value = getGSheetUrl();
@@ -2651,7 +2653,7 @@
 
   function getBarnMode() {
     const h = state.header;
-    return h.typeRI ? 'RI' : (h.typeG ? 'G' : (h.typeM ? 'M' : 'F'));
+    return h.typeAI ? 'AI' : h.typeRI ? 'RI' : (h.typeG ? 'G' : (h.typeM ? 'M' : 'F'));
   }
 
   function setSyncedPig(key, val) {
@@ -2675,7 +2677,7 @@
     wrap.innerHTML = '';
     const mode = getBarnMode();
     const isF = mode === 'F';
-    const ph = (mode === 'RI' || mode === 'G') ? 'จำนวนแม่' : 'จำนวนลูก';
+    const ph = mode === 'AI' ? 'จำนวนตัว' : (mode === 'RI' || mode === 'G') ? 'จำนวนแม่' : 'จำนวนลูก';
 
     if (isF) {
       const allBar = document.createElement('div');
@@ -2735,7 +2737,7 @@
     const w = document.getElementById('fullPenTableWrap');
     if (w) w.classList.toggle('hide-sow', getBarnMode() !== 'F');
     if (!w) return;
-    const unit = ['RI','G'].includes(getBarnMode()) ? 'แม่' : 'ลูก';
+    const unit = getBarnMode() === 'AI' ? 'ตัว' : ['RI','G'].includes(getBarnMode()) ? 'แม่' : 'ลูก';
     w.querySelectorAll('thead th:nth-child(3n)').forEach(th => { th.textContent = 'จ.น.' + unit; });
     w.querySelectorAll('tfoot td:nth-child(3n)').forEach(td => { td.firstChild.textContent = unit; });
   }
@@ -2822,13 +2824,13 @@
         if (state.sows[c][i]) ticked++;
       }
       sums[c] = { p, hasAny };
-      const dispSow = mode === 'F' ? ticked : (sowByCount ? p : filled);
-      const dispPen = sowByCount ? 0 : p;
+      const dispSow = mode === 'AI' ? 0 : mode === 'F' ? ticked : (sowByCount ? p : filled);
+      const dispPen = (sowByCount || mode === 'AI') ? 0 : p;
+      document.getElementById('sumPen' + c).textContent = (sowByCount || mode === 'AI') ? p : dispPen;
       totalSows += dispSow; totalPiglets += dispPen;
-      document.getElementById('sumPen' + c).textContent = sowByCount ? p : dispPen;
       document.getElementById('sumSow' + c).textContent = dispSow;
       document.getElementById('badgeSum' + c).textContent =
-        sowByCount ? `แม่ทดแทน ${p}` : `แม่ ${dispSow} | ลูก ${p}`;
+        mode === 'AI' ? `${p} ตัว` : sowByCount ? `แม่ทดแทน ${p}` : `แม่ ${dispSow} | ลูก ${p}`;
     });
 
     document.getElementById('totalAllSows').textContent = totalSows;
@@ -2875,7 +2877,7 @@
     const pd = state.pigData || {};
     const pf = getPromoteFarmDisplay(h);
     const isFarm = isFarmSelected(pf);
-    const isF = !h.typeM && !h.typeRI && !h.typeG;
+    const isF = !h.typeM && !h.typeRI && !h.typeG && !h.typeAI;
     const nv = v => (v === '' || v === undefined || v === null) ? '' : Number(v);
     const fd = d => adjDiff(d !== '' ? d : '', ''); 
     const calc = (a, b) => (a === '' && b === '') ? '' : ((Number(a) || 0) - (Number(b) || 0));
@@ -3197,6 +3199,7 @@
   function updateHeader(field, val) { state.header[field] = val; saveState(); }
   function updateBarnType(field, checked) { 
     state.header.typeF = false; state.header.typeM = false; state.header.typeRI = false; state.header.typeG = false;
+    state.header.typeAI = false;
     state.header[field] = checked; 
     applySowVisibility();
     updatePenSums({ modeChanged: true });
