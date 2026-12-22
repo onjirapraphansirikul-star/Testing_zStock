@@ -1029,7 +1029,7 @@
   table.bq-t tbody tr:nth-child(even) td:not(.x) { background: #f6f6f6; }
   table.bq-t tr.sum td { background: #d4d4d4 !important; font-weight: 800; font-size: 10px;
     border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; }
-  table.bq-t.pig tbody td { height: 6mm; }
+  table.bq-t.pig tbody td { height: 5.7mm; }
   table.bq-t.pig tbody tr.sum td { height: 6.4mm; }
   table.bq-t.feed tbody td { height: 5.5mm; }
 
@@ -1898,6 +1898,7 @@
     { key: 'sowFarrow', label: 'แม่ซองคลอด', group: 'sow' },
     { key: 'sowRep', label: 'แม่พันธุ์ทดแทน', group: 'sow' },
     { key: 'sowPreRep', label: 'แม่พันธุ์เตรียมทดแทน', group: 'sow' },
+    { key: 'sowMix', label: 'แม่คลุก', group: 'sow' },
     { key: 'sowSum', label: 'รวมแม่พันธุ์', isSum: 'sow' },
     { key: 'sentinel', label: 'Sentinel', group: 'sentinel', full: true }
   ];
@@ -2896,7 +2897,8 @@
       { key: 'sowFarrow', label: 'แม่ซองคลอด', c: '', d: '' },
       { key: 'sowRep', label: 'แม่พันธุ์ทดแทน', small: true, c: '', d: '' },
       { key: 'sowPreRep', label: 'แม่พันธุ์เตรียมทดแทน', small: true, c: '', d: '' },
-      { sum: 'sow', keys: ['sow1','sow2','sow3','sow4','sowFarrow','sowRep','sowPreRep'], label: 'รวมแม่พันธุ์' },
+      { key: 'sowMix', label: 'แม่คลุก', c: '', d: '' },
+      { sum: 'sow', keys: ['sow1','sow2','sow3','sow4','sowMix','sowFarrow','sowRep','sowPreRep'], label: 'รวมแม่พันธุ์' },
       { key: 'sentinel', label: 'Sentinel', full: true }
     ];
 
@@ -3051,7 +3053,7 @@
     savedReports.forEach(r => {
       const pigletSum = ['pigletA','pigletB','pigletC','pigletD'].reduce((a,k) => a + (Number(r.pigData[k]?.counted)||0), 0);
       const boarSum = ['boar','boarRep','boarPreRep'].reduce((a,k) => a + (Number(r.pigData[k]?.counted)||0), 0);
-      const sowSum = ['sow1','sow2','sow3','sow4','sowFarrow','sowRep','sowPreRep'].reduce((a,k) => a + (Number(r.pigData[k]?.counted)||0), 0);
+      const sowSum = ['sow1','sow2','sow3','sow4','sowMix','sowFarrow','sowRep','sowPreRep'].reduce((a,k) => a + (Number(r.pigData[k]?.counted)||0), 0);
       const isEditing = state.reportId === r.reportId;
       const pfName = getPromoteFarmDisplay(r.header);
       const statusBadge = r.syncedToSheet
