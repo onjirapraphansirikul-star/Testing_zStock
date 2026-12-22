@@ -1006,7 +1006,7 @@
   .bq-type { margin-right: 6px; white-space: nowrap; font-size: 9px; font-weight: 700; }
 
   /* ---------- โครงหน้า ---------- */
-  .bq-cols { display: grid; grid-template-columns: 1.62fr 1fr; gap: 7px; flex: 1 1 auto; min-height: 0; }
+  .bq-cols { display: grid; grid-template-columns: 1.48fr 1fr; gap: 7px; flex: 1 1 auto; min-height: 0; }
   .bq-colL, .bq-colR { display: flex; flex-direction: column; min-height: 0; }
   .bq-bar { background: #d4d4d4 !important; color: #000; font-weight: 800; font-size: 9.5px;
     padding: 2.5px 7px; border: 1.2px solid #000; border-bottom: none; border-radius: 3px 3px 0 0; letter-spacing: .1px; }
@@ -2795,6 +2795,13 @@
     saveState();
   }
 
+  function applySowPreRepLock(mode) {
+    const el = document.getElementById('pig_in_sowPreRep_counted');
+    if (!el) return;
+    el.readOnly = mode === 'RI';
+    el.classList.toggle('synced-sow', mode === 'RI');   // พื้นสีเทา
+  }
+  
   function updatePenSums(opts = {}) {
     const { touchedCol = null, modeChanged = false, sowTouched = false } = opts;
     const touched = touchedCol !== null || modeChanged || sowTouched;
@@ -2824,6 +2831,10 @@
     document.getElementById('totalAllSows').textContent = totalSows;
     document.getElementById('totalAllPiglets').textContent = totalPiglets;
 
+    // ออกจากโหมด R/I ให้ล้างค่าที่ดึงอัตโนมัติไว้
+    const preInp = document.getElementById('pig_in_sowPreRep_counted');
+    if (modeChanged && mode !== 'RI' && preInp?.readOnly) setSyncedPig('sowPreRep', '');
+
     if (mode === 'F') {
       if (modeChanged) setSyncedPig('sowRep', '');
       ['A','B','C','D'].forEach(c => {
@@ -2832,11 +2843,19 @@
       });
       if (totalSows > 0 || touched) setSyncedPig('sowFarrow', totalSows > 0 ? String(totalSows) : '');
     } else if (sowByCount) {
-      if (modeChanged) ['pigletA','pigletB','pigletC','pigletD','sowFarrow'].forEach(k => setSyncedPig(k, ''));
-      if (totalSows > 0 || touched) setSyncedPig('sowRep', totalSows > 0 ? String(totalSows) : '');
+      const target = mode === 'RI' ? 'sowPreRep' : 'sowRep';
+      const val = totalSows > 0 ? String(totalSows) : '';
+      if (modeChanged) {
+        ['pigletA','pigletB','pigletC','pigletD','sowFarrow'].forEach(k => setSyncedPig(k, ''));
+        if (mode === 'RI') setSyncedPig('sowRep', '');
+      } else if (mode === 'RI' && val && state.pigData.sowRep.counted === val
+                 && state.pigData.sowPreRep.counted !== val) {
+        setSyncedPig('sowRep', '');   // ใบเก่าที่ยอดเคยลงช่องแม่ทดแทน กันนับซ้ำ
+      }
+      if (totalSows > 0 || touched) setSyncedPig(target, val);
     }
-
-    syncAllSowHeaderState();
+    
+    applySowPreRepLock(mode);
     recalcPigDiffAndSums();
   }
 
