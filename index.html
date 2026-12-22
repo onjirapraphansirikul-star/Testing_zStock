@@ -2988,7 +2988,7 @@
 
       <div class="bq-info">
         <div style="grid-column: span 1;"><span class="k">เล้าที่</span><span class="v">${escapeHtml(h.barnName || '')}</span></div>
-        <div style="grid-column: span 5;"><span class="k">ประเภทเล้า</span><span class="v">${cb(h.typeF, 'เล้าคลอด (F)')}${cb(h.typeM, 'เล้าพักผสม (M)')}${cb(h.typeRI, 'เล้าเตรียมทดแทน (R/I)')}${cb(h.typeG, 'เล้ารุ่น (GDU)')}</span></div>
+        <div style="grid-column: span 5;"><span class="k">ประเภทเล้า</span><span class="v">${cb(h.typeF, 'เล้าคลอด (F)')}${cb(h.typeM, 'เล้าพักผสม (M)')}${cb(h.typeRI, 'เล้าเตรียมทดแทน (R/I)')}${cb(h.typeG, 'เล้ารุ่น (GDU)')}${cb(h.typeAI, 'เล้า AI')}</span></div>
         <div class="r2" style="grid-column: span 3;"><span class="k">โครงการส่งเสริม / ฟาร์ม</span><span class="v">${escapeHtml(pf)}</span></div>
         <div class="r2" style="grid-column: span 2;"><span class="k">ชื่อเกษตรกร</span><span class="v">${escapeHtml(isFarm ? (h.barnName || '') : (h.farmerName || ''))}</span></div>
         <div class="r2" style="grid-column: span 1;"><span class="k">C.V.</span><span class="v">${escapeHtml(isFarm ? '' : (h.cv || ''))}</span></div>
@@ -3033,7 +3033,7 @@
                 <col style="width:9%"><col style="width:16%">
               </colgroup>
               <thead>
-                <tr><th colspan="8">แม่พันธุ์เล้าเตรียมทดแทน, GDU / ลูกเล้าคลอด</th></tr>
+                <tr><th colspan="8">แม่พันธุ์เล้าเตรียมทดแทน, GDU, AI / ลูกเล้าคลอด</th></tr>
                 <tr><th>A</th><th>จ.น.ตัว</th><th>B</th><th>จ.น.ตัว</th><th>C</th><th>จ.น.ตัว</th><th>D</th><th>จ.น.ตัว</th></tr>
               </thead>
               <tbody>${penRows}</tbody>
